@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import ContactSection from './ContactSection.astro';
+import { ui, type Locale } from '../i18n/ui';
+import { getSiteSettings, getServices, type getServiceBySlug } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  service: NonNullable<Awaited<ReturnType<typeof getServiceBySlug>>>;
+}
+
+const { locale, service } = Astro.props;
+const t = ui[locale];
+const [settings, allServices] = await Promise.all([
+  getSiteSettings(),
+  getServices(locale),
+]);
+
+const servicesBasePath = locale === 'pl' ? '/pl/uslugi' : '/posluhy';
+const otherServicesBasePath = locale === 'pl' ? '/posluhy' : '/pl/uslugi';
+const alternateUrl = service.translationSlug
+  ? `${otherServicesBasePath}/${service.translationSlug}`
+  : otherServicesBasePath;
+
+const otherServices = allServices.filter((s) => s.slug !== service.slug);
+---
+
+<BaseLayout
+  locale={locale}
+  title={service.seoTitle || service.title}
+  description={service.seoDescription || service.shortDescription}
+  alternateUrl={alternateUrl}
+>
+  <div class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
+      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_35%,transparent_95%)]"></div>
+    </div>
+
+    <section class="relative pt-32 sm:pt-38 pb-12 lg:pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="font-mono-tech text-xs text-slate-400 mb-6 flex items-center gap-2" aria-label="Breadcrumb">
+          <a href={locale === 'pl' ? '/pl' : '/'} class="hover:text-white transition-colors">
+            {t.nav.home}
+          </a>
+          <span>/</span>
+          <a href={servicesBasePath} class="hover:text-white transition-colors">
+            {t.nav.services}
+          </a>
+        </nav>
+
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill-dark text-sky-300 text-xs font-medium mb-4">
+            <Icon name={service.icon} class="w-3.5 h-3.5" />
+            <span>{t.categories[service.category as keyof typeof t.categories]}</span>
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-metallic leading-[1.08] tracking-[-0.035em]">
+            {service.title}
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-slate-300/90 leading-relaxed">
+            {service.shortDescription}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content + Glass Sidebar -->
+    <section class="relative pb-20 lg:pb-26">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div class="lg:col-span-8 space-y-6">
+            {service.highlights && service.highlights.length > 0 && (
+              <div class="glass-dark rounded-[1.75rem] p-6 sm:p-8">
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em] mb-5">
+                  {locale === 'pl' ? 'Zakres pomocy prawnej' : 'Що входить у правову допомогу'}
+                </h2>
+                <ul class="grid grid-cols-1 gap-3.5">
+                  {service.highlights.map((item) => (
+                    <li class="flex items-start gap-3 text-sm sm:text-base text-slate-200">
+                      <span class="w-5 h-5 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                        <Icon name="check" class="w-3 h-3" />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <article
+              class="glass-dark rounded-[1.75rem] p-6 sm:p-10 legal-prose"
+              set:html={service.html}
+            />
+          </div>
+
+          <!-- Sticky Glass Sidebar -->
+          <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+            <div class="bento-glass rounded-[1.75rem] p-7">
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-sky-400">
+                {locale === 'pl' ? 'KONSULTACJA PRAWNA' : 'КОНСУЛЬТАЦІЯ АДВОКАТА'}
+              </p>
+              <h3 class="text-2xl font-bold text-white mt-1.5 tracking-[-0.02em]">
+                {locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk}
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">
+                {locale === 'pl'
+                  ? 'Konsultacje w Katowicach oraz zdalnie w całej Polsce'
+                  : 'Консультації в Катовіце та дистанційно по всій Польщі'}
+              </p>
+
+              <div class="mt-5 pt-5 border-t border-white/10 space-y-2.5">
+                <a
+                  href="#contact"
+                  class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-full btn-luminous text-sm font-bold"
+                >
+                  <span>{t.nav.cta}</span>
+                  <Icon name="arrow-right" class="w-4 h-4" />
+                </a>
+                <a
+                  href={`tel:${settings.phonePoland.replace(/\s+/g, '')}`}
+                  class="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full btn-glass text-sm font-semibold"
+                >
+                  <Icon name="phone" class="w-4 h-4 text-sky-300" />
+                  <span>{settings.phonePoland}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="glass-dark rounded-[1.75rem] p-6">
+              <h3 class="text-base font-bold text-white tracking-tight mb-3.5">
+                {locale === 'pl' ? 'Inne obszary praktyki' : 'Інші напрями практики'}
+              </h3>
+              <ul class="space-y-1.5">
+                {otherServices.map((item) => (
+                  <li>
+                    <a
+                      href={`${servicesBasePath}/${item.slug}`}
+                      class="flex items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl text-sm text-slate-300 hover:bg-white/[0.07] hover:text-white transition-all"
+                    >
+                      <span class="line-clamp-1">{item.title}</span>
+                      <Icon name="arrow-right" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ContactSection
+    locale={locale}
+    settings={settings}
+    preselectedTopic={service.title}
+  />
+</BaseLayout>

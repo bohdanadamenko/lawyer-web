@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../i18n/ui';
+import { getSiteSettings } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const settings = await getSiteSettings();
+const alternateUrl =
+  locale === 'pl' ? '/polityka-konfidentsiinosti' : '/pl/polityka-prywatnosci';
+const title =
+  locale === 'pl'
+    ? `Polityka Prywatności i Klauzula RODO | Adwokat ${settings.lawyerNamePl}`
+    : `Політика конфіденційності та RODO (GDPR) | Адвокат ${settings.lawyerNameUk}`;
+---
+
+<BaseLayout locale={locale} title={title} alternateUrl={alternateUrl}>
+  <div class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.20),transparent_70%)]"></div>
+    </div>
+
+    <section class="relative pt-32 sm:pt-38 pb-10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
+          LEGAL // RODO & GDPR
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-metallic tracking-[-0.03em]">
+          {locale === 'pl'
+            ? 'Polityka Prywatności oraz Klauzula Informacyjna RODO'
+            : 'Політика конфіденційності та інформаційне застереження RODO (GDPR)'}
+        </h1>
+      </div>
+    </section>
+
+    <section class="relative pb-20 lg:pb-26">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-dark rounded-[1.75rem] p-6 sm:p-10 legal-prose">
+          {locale === 'pl' ? (
+            <>
+              <h2>1. Administrator danych osobowych</h2>
+              <p>
+                Administratorem danych osobowych przekazywanych za pośrednictwem formularza kontaktowego oraz kanałów komunikacji elektronicznej jest <strong>Adwokat {settings.lawyerNamePl}</strong>, prowadzący biuro przy <strong>{settings.addressPoland}</strong>, e-mail: <strong>{settings.email}</strong>, tel.: <strong>{settings.phonePoland}</strong>.
+              </p>
+              <h2>2. Cele i podstawy prawne przetwarzania (RODO)</h2>
+              <ul>
+                <li><strong>Udzielenie odpowiedzi na zapytanie i umówienie konsultacji</strong> — na podstawie art. 6 ust. 1 lit. a i b Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO).</li>
+                <li><strong>Świadczenie pomocy prawnej oraz realizacja umowy</strong> — na podstawie art. 6 ust. 1 lit. b oraz c RODO z zachowaniem tajemnicy adwokackiej.</li>
+                <li><strong>Ochrona przed nadużyciami i dochodzenie roszczeń</strong> — prawnie uzasadniony interes Administratora (art. 6 ust. 1 lit. f RODO).</li>
+              </ul>
+              <h2>3. Prawa osoby, której dane dotyczą</h2>
+              <p>
+                Każdej osobie przysługuje prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych, cofnięcia zgody w dowolnym momencie oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (PUODO).
+              </p>
+              <h2>4. Pliki Cookies</h2>
+              <p>
+                Serwis korzysta wyłącznie z niezbędnych technicznych plików cookies oraz pamięci lokalnej przeglądarki (localStorage) w celu zapamiętania akceptacji komunikatu RODO oraz poprawnego działania wersji językowej.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>1. Адміністратор персональних даних</h2>
+              <p>
+                Адміністратором персональних даних, переданих через контактну форму сайту або месенджери, є <strong>Адвокат {settings.lawyerNameUk}</strong>, офіс у Польщі: <strong>{settings.addressPoland}</strong>, e-mail: <strong>{settings.email}</strong>, тел.: <strong>{settings.phonePoland}</strong>.
+              </p>
+              <h2>2. Мета та правові підстави обробки даних (RODO / GDPR)</h2>
+              <ul>
+                <li><strong>Зворотний зв’язок та запис на юридичну консультацію</strong> — відповідно до ст. 6 ч. 1 п. «a» та «b» Загального регламенту про захист даних ЄС 2016/679 (RODO / GDPR).</li>
+                <li><strong>Надання правничої допомоги та виконання договору</strong> — відповідно до ст. 6 ч. 1 п. «b» та «c» RODO із суворим дотриманням режиму адвокатської таємниці.</li>
+                <li><strong>Технічна безпека сайту та захист від спаму</strong> — законний інтерес Адміністратора (ст. 6 ч. 1 п. «f» RODO).</li>
+              </ul>
+              <h2>3. Права користувачів</h2>
+              <p>
+                Ви маєте право на доступ до своїх персональних даних, їх виправлення, видалення, обмеження обробки, відкликання згоди у будь-який момент (шляхом звернення на {settings.email}), а також право подати скаргу до наглядового органу Республіки Польща — Prezes Urzędu Ochrony Danych Osobowych (PUODO).
+              </p>
+              <h2>4. Використання файлів Cookies</h2>
+              <p>
+                Сайт використовує лише технічно необхідні файли cookies та локальне сховище браузера для коректного відображення обраної мовної версії та збереження факту ознайомлення з повідомленням RODO.
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

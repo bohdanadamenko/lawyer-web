@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import ContactSection from './ContactSection.astro';
+import { ui, localizedPath, type Locale } from '../i18n/ui';
+import { getSiteSettings, getPosts } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const [settings, posts] = await Promise.all([
+  getSiteSettings(),
+  getPosts(locale),
+]);
+
+const blogBasePath = localizedPath(locale, '/blog');
+const alternateUrl = locale === 'pl' ? '/blog' : '/pl/blog';
+const pageTitle =
+  locale === 'pl'
+    ? `Blog Prawny — Karta CUKR, Legalizacja i Sprawy w Ukrainie | Adwokat ${settings.lawyerNamePl}`
+    : `Правовий блог — Карта CUKR, Легалізація в Польщі та Судова практика | Адвокат ${settings.lawyerNameUk}`;
+---
+
+<BaseLayout locale={locale} title={pageTitle} alternateUrl={alternateUrl}>
+  <div class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
+      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_35%,transparent_95%)]"></div>
+    </div>
+
+    <section class="relative pt-32 sm:pt-38 pb-12 lg:pb-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
+          04 // {t.sections.blogEyebrow}
+        </p>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-metallic max-w-3xl leading-[1.08] tracking-[-0.035em]">
+          {t.sections.blogTitle}
+        </h1>
+      </div>
+    </section>
+
+    <section class="relative pb-20 lg:pb-26">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {posts.map((post) => (
+            <a
+              href={`${blogBasePath}/${post.slug}`}
+              class="reveal-up group bento-glass rounded-3xl p-7 h-full flex flex-col justify-between cursor-pointer"
+            >
+              <div>
+                <div class="flex items-center justify-between text-xs mb-5">
+                  <span class="font-medium text-sky-300 glass-pill-dark px-3 py-1 rounded-full">
+                    {t.categories[post.category as keyof typeof t.categories]}
+                  </span>
+                  <span class="font-mono-tech text-[11px] text-slate-400">
+                    {post.readingTime} {t.sections.minRead}
+                  </span>
+                </div>
+                <h2 class="text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-3 group-hover:text-sky-200 transition-colors">
+                  {post.title}
+                </h2>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                  {post.excerpt}
+                </p>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs">
+                <time datetime={post.publishedDate} class="font-mono-tech text-slate-500">
+                  {post.publishedDate}
+                </time>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-sky-300 transition-colors">
+                  <span>{t.sections.readMore}</span>
+                  <Icon name="arrow-right" class="w-3.5 h-3.5 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ContactSection locale={locale} settings={settings} />
+</BaseLayout>

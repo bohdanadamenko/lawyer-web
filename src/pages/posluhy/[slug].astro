@@ -1,0 +1,24 @@
+---
+import ServiceDetailPage from '../../components/ServiceDetailPage.astro';
+import { getServices, getServiceBySlug } from '../../lib/content';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const services = await getServices('uk');
+  const paths = await Promise.all(
+    services.map(async (s) => {
+      const full = await getServiceBySlug('uk', s.slug);
+      return {
+        params: { slug: s.slug },
+        props: { service: full! },
+      };
+    })
+  );
+  return paths;
+}
+
+const { service } = Astro.props;
+---
+
+<ServiceDetailPage locale="uk" service={service} />

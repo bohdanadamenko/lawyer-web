@@ -1,0 +1,238 @@
+---
+import Icon from './Icon.astro';
+import { ui, localizedPath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  settings: Awaited<ReturnType<typeof import('../lib/content').getSiteSettings>>;
+  ukPath: string;
+  plPath: string;
+}
+
+const { locale, settings, ukPath, plPath } = Astro.props;
+const t = ui[locale];
+const lawyerName = locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
+const servicesPath = locale === 'pl' ? '/pl/uslugi' : '/posluhy';
+const blogPath = localizedPath(locale, '/blog');
+const aboutAnchor = `${localizedPath(locale, '/')}#about`;
+const faqAnchor = `${localizedPath(locale, '/')}#faq`;
+const contactAnchor = `${localizedPath(locale, '/')}#contact`;
+const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
+---
+
+<header class="fixed top-3.5 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
+  <div class="max-w-7xl mx-auto pointer-events-auto">
+    <!-- Floating VisionOS Full-Pill Glass Capsule -->
+    <div class="glass-nav rounded-full pl-2.5 pr-2.5 sm:pl-3.5 sm:pr-3.5 h-15 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Brand Lockup -->
+      <a
+        href={localizedPath(locale, '/')}
+        class="flex items-center gap-2.5 sm:gap-3 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-full"
+      >
+        <div class="w-10 h-10 rounded-full bg-white/[0.08] text-gold-400 flex items-center justify-center border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] group-hover:bg-white group-hover:text-slate-950 transition-all duration-300">
+          <Icon name="scale" class="w-4.5 h-4.5" />
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm sm:text-base font-bold text-white leading-tight tracking-[-0.02em]">
+            {lawyerName}
+          </span>
+          <span class="font-mono-tech text-[9.5px] sm:text-[10px] uppercase tracking-[0.16em] text-slate-400 font-medium">
+            {locale === 'pl' ? 'Adwokat • Polska' : 'Адвокат • Польща'}
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-slate-300" aria-label="Main">
+        <a
+          href={localizedPath(locale, '/')}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.home}
+        </a>
+        <a
+          href={servicesPath}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.services}
+        </a>
+        <a
+          href={aboutAnchor}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.about}
+        </a>
+        <a
+          href={blogPath}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.blog}
+        </a>
+        <a
+          href={faqAnchor}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.faq}
+        </a>
+        <a
+          href={contactAnchor}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.contact}
+        </a>
+      </nav>
+
+      <!-- Right Controls: Architectural Glass Segmented Switcher + Luminous CTA -->
+      <div class="flex items-center gap-2">
+        <div
+          class="inline-flex items-center gap-0.5 rounded-full bg-white/[0.05] p-1 border border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+          role="navigation"
+          aria-label="Language switcher"
+        >
+          <a
+            href={ukPath}
+            hreflang="uk"
+            class:list={[
+              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
+              locale === 'uk'
+                ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
+                : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
+            ]}
+          >
+            <span>UA</span>
+            <!-- Subtle razor-thin dual-color flag light accent along bottom edge -->
+            <span
+              class:list={[
+                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#3B82F6_0%,#3B82F6_50%,#FACC15_50%,#FACC15_100%)] transition-opacity duration-200',
+                locale === 'uk' ? 'opacity-95' : 'opacity-35',
+              ]}
+              aria-hidden="true"
+            ></span>
+          </a>
+
+          <a
+            href={plPath}
+            hreflang="pl"
+            class:list={[
+              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
+              locale === 'pl'
+                ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
+                : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
+            ]}
+          >
+            <span>PL</span>
+            <!-- Subtle razor-thin dual-color flag light accent along bottom edge -->
+            <span
+              class:list={[
+                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#F8FAFC_0%,#F8FAFC_50%,#F43F5E_50%,#F43F5E_100%)] transition-opacity duration-200',
+                locale === 'pl' ? 'opacity-95' : 'opacity-35',
+              ]}
+              aria-hidden="true"
+            ></span>
+          </a>
+        </div>
+
+        <a
+          href={contactAnchor}
+          class="group hidden md:inline-flex items-center justify-center gap-2 px-4.5 py-2 rounded-full btn-luminous text-xs font-bold cursor-pointer"
+        >
+          <span>{t.nav.cta}</span>
+          <Icon name="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" />
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle menu"
+          class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.08] border border-white/18 text-white hover:bg-white/16 transition-colors cursor-pointer"
+        >
+          <svg id="menu-icon-open" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg id="menu-icon-close" class="w-4.5 h-4.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Glass Mobile Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden mt-2.5 glass-nav rounded-3xl overflow-hidden">
+      <div class="px-4 py-5 space-y-1 text-slate-100">
+        <a href={localizedPath(locale, '/')} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.home}
+        </a>
+        <a href={servicesPath} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.services}
+        </a>
+        <a href={aboutAnchor} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.about}
+        </a>
+        <a href={blogPath} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.blog}
+        </a>
+        <a href={faqAnchor} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.faq}
+        </a>
+        <a href={contactAnchor} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.contact}
+        </a>
+
+        <div class="pt-3 mt-2 border-t border-white/12 flex flex-col gap-2.5">
+          <a
+            href={phoneHref}
+            class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full btn-glass font-semibold text-sm"
+          >
+            <Icon name="phone" class="w-4 h-4 text-sky-300" />
+            <span>{settings.phonePoland}</span>
+          </a>
+          <a
+            href={contactAnchor}
+            class="mobile-nav-link inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full btn-luminous font-bold text-sm"
+          >
+            <span>{t.nav.cta}</span>
+            <Icon name="arrow-right" class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  if (btn && menu && iconOpen && iconClose) {
+    const closeMenu = () => {
+      menu.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', () => {
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMenu();
+      }
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+</script>

@@ -1,0 +1,146 @@
+---
+import Icon from './Icon.astro';
+import { ui, localizedPath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  settings: Awaited<ReturnType<typeof import('../lib/content').getSiteSettings>>;
+}
+
+const { locale, settings } = Astro.props;
+const t = ui[locale];
+const lawyerName = locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
+const servicesPath = locale === 'pl' ? '/pl/uslugi' : '/posluhy';
+const privacyPath =
+  locale === 'pl' ? '/pl/polityka-prywatnosci' : '/polityka-konfidentsiinosti';
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="text-slate-300 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 lg:pb-16 pt-4 relative">
+    <div class="glass-dark rounded-3xl p-8 sm:p-10 lg:p-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <!-- Brand Column -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/10 text-gold-400 flex items-center justify-center border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+              <Icon name="scale" class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-lg font-bold text-white leading-tight tracking-tight">
+                {lawyerName}
+              </p>
+              <p class="text-[11px] text-gold-400 uppercase tracking-wider font-semibold mt-0.5">
+                {locale === 'pl'
+                  ? `Adwokat • Świadectwo nr ${settings.certificateNumber}`
+                  : `Адвокат • Свідоцтво № ${settings.certificateNumber}`}
+              </p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-300/85 leading-relaxed max-w-sm">
+            {t.footer.description}
+          </p>
+
+          <!-- Messenger Glass Icons -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <a
+              href={settings.telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram"
+              class="w-10 h-10 rounded-xl glass-pill-dark hover:bg-[#229ED9] hover:border-[#38BDF8] text-slate-200 hover:text-white flex items-center justify-center"
+            >
+              <Icon name="telegram" class="w-4 h-4" />
+            </a>
+            <a
+              href={settings.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              class="w-10 h-10 rounded-xl glass-pill-dark hover:bg-[#25D366] hover:border-[#4ADE80] text-slate-200 hover:text-white flex items-center justify-center"
+            >
+              <Icon name="whatsapp" class="w-4 h-4" />
+            </a>
+            <a
+              href={settings.viberUrl}
+              aria-label="Viber"
+              class="w-10 h-10 rounded-xl glass-pill-dark hover:bg-[#7360F2] hover:border-[#A78BFA] text-slate-200 hover:text-white flex items-center justify-center"
+            >
+              <Icon name="viber" class="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="lg:col-span-3 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gold-400">
+            {t.footer.quickLinks}
+          </h3>
+          <ul class="space-y-2.5 text-sm">
+            <li>
+              <a href={localizedPath(locale, '/')} class="hover:text-white transition-colors">
+                {t.nav.home}
+              </a>
+            </li>
+            <li>
+              <a href={servicesPath} class="hover:text-white transition-colors">
+                {t.nav.services}
+              </a>
+            </li>
+            <li>
+              <a href={`${localizedPath(locale, '/')}#about`} class="hover:text-white transition-colors">
+                {t.nav.about}
+              </a>
+            </li>
+            <li>
+              <a href={localizedPath(locale, '/blog')} class="hover:text-white transition-colors">
+                {t.nav.blog}
+              </a>
+            </li>
+            <li>
+              <a href={`${localizedPath(locale, '/')}#contact`} class="hover:text-white transition-colors">
+                {t.nav.contact}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Poland Office & Schedule -->
+        <div class="lg:col-span-4 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gold-400">
+            {t.footer.polandOffice}
+          </h3>
+          <ul class="space-y-2.5 text-sm text-slate-200">
+            <li class="flex items-start gap-2.5">
+              <Icon name="map-pin" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
+              <span>{settings.addressPoland}</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <Icon name="phone" class="w-4 h-4 text-gold-400 shrink-0" />
+              <a href={`tel:${settings.phonePoland.replace(/\s+/g, '')}`} class="hover:text-white transition-colors">
+                {settings.phonePoland}
+              </a>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <Icon name="mail" class="w-4 h-4 text-gold-400 shrink-0" />
+              <a href={`mailto:${settings.email}`} class="hover:text-white transition-colors">
+                {settings.email}
+              </a>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-slate-300/80 pt-1">
+              <Icon name="clock" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
+              <span>{locale === 'pl' ? settings.workingHoursPl : settings.workingHoursUk}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-7 border-t border-white/12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>© {currentYear} {lawyerName}. {t.footer.rights}</p>
+        <a href={privacyPath} class="text-slate-300 hover:text-gold-400 underline underline-offset-4 transition-colors">
+          {t.footer.privacy}
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,213 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import FloatingMessengers from '../components/FloatingMessengers.astro';
+import { ui, type Locale } from '../i18n/ui';
+import { getSiteSettings } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  alternateUrl?: string;
+  faqSchema?: Array<{ question: string; answer: string }>;
+  articleSchema?: {
+    headline: string;
+    datePublished: string;
+    description: string;
+  };
+}
+
+const {
+  locale,
+  title,
+  description,
+  alternateUrl,
+  faqSchema,
+  articleSchema,
+} = Astro.props;
+
+const t = ui[locale];
+const settings = await getSiteSettings();
+
+const pageTitle = title || t.meta.siteTitle;
+const pageDescription = description || t.meta.siteDescription;
+
+const siteOrigin = Astro.site?.origin ?? 'https://www.krainii.com.ua';
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+
+// Compute hreflang URLs accurately
+const currentPath = Astro.url.pathname;
+let ukPath = '/';
+let plPath = '/pl';
+
+if (alternateUrl) {
+  if (locale === 'uk') {
+    ukPath = currentPath;
+    plPath = alternateUrl;
+  } else {
+    plPath = currentPath;
+    ukPath = alternateUrl;
+  }
+} else if (locale === 'uk') {
+  ukPath = currentPath;
+  plPath = currentPath === '/' ? '/pl' : `/pl${currentPath}`;
+} else {
+  plPath = currentPath;
+  ukPath = currentPath.replace(/^\/pl(\/|$)/, '/') || '/';
+}
+
+const ukHref = new URL(ukPath, siteOrigin).toString();
+const plHref = new URL(plPath, siteOrigin).toString();
+
+const legalServiceSchema = {
+  '@context': 'https://schema.org',
+  '@type': ['LegalService', 'Attorney'],
+  name:
+    locale === 'pl'
+      ? `Adwokat ${settings.lawyerNamePl} — Kancelaria Prawna`
+      : `Адвокат ${settings.lawyerNameUk}`,
+  description: pageDescription,
+  url: canonicalUrl,
+  telephone: settings.phonePoland.replace(/\s+/g, ''),
+  email: settings.email,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'ul. Przemysłowa 10/406',
+    addressLocality: 'Katowice',
+    postalCode: '40-020',
+    addressCountry: 'PL',
+  },
+  areaServed: [
+    { '@type': 'Country', name: 'Poland' },
+    { '@type': 'Country', name: 'Ukraine' },
+    { '@type': 'City', name: 'Katowice' },
+  ],
+  knowsLanguage: ['uk', 'pl', 'ru'],
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'Attorney Certificate',
+    identifier: settings.certificateNumber,
+  },
+};
+
+const faqJsonLd =
+  faqSchema && faqSchema.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqSchema.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }
+    : null;
+
+const articleJsonLd = articleSchema
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: articleSchema.headline,
+      datePublished: articleSchema.datePublished,
+      description: articleSchema.description,
+      author: {
+        '@type': 'Person',
+        name: locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk,
+      },
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Hreflang SEO for UK & PL -->
+    <link rel="alternate" hreflang="uk" href={ukHref} />
+    <link rel="alternate" hreflang="pl" href={plHref} />
+    <link rel="alternate" hreflang="x-default" href={ukHref} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={articleSchema ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={locale === 'pl' ? 'pl_PL' : 'uk_UA'} />
+    <meta property="og:site_name" content="Krainii Legal" />
+
+    <!-- Favicon SVG -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Google Fonts: Manrope & JetBrains Mono (Cyrillic + Polish Latin-Ext) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(legalServiceSchema)} />
+    {faqJsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    )}
+    {articleJsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    )}
+  </head>
+  <body class="min-h-screen flex flex-col bg-transparent text-slate-100 selection:bg-blue-500/40 selection:text-white antialiased overflow-x-hidden">
+    <Header locale={locale} settings={settings} ukPath={ukPath} plPath={plPath} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} settings={settings} />
+    <FloatingMessengers locale={locale} settings={settings} />
+    <CookieBanner locale={locale} />
+
+    <!-- Cursor-following spotlight on Bento Glass & Scroll Reveal -->
+    <script>
+      const initSpatialEffects = () => {
+        const cards = document.querySelectorAll<HTMLElement>('.bento-glass');
+        cards.forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+          });
+        });
+
+        const reveals = document.querySelectorAll<HTMLElement>('.reveal-up');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+          );
+          reveals.forEach((el) => io.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add('is-visible'));
+        }
+      };
+
+      initSpatialEffects();
+    </script>
+  </body>
+</html>

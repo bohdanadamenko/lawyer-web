@@ -1,0 +1,330 @@
+---
+import Icon from './Icon.astro';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  settings: Awaited<ReturnType<typeof import('../lib/content').getSiteSettings>>;
+  preselectedTopic?: string;
+}
+
+const { locale, settings, preselectedTopic } = Astro.props;
+const t = ui[locale];
+const privacyPath =
+  locale === 'pl' ? '/pl/polityka-prywatnosci' : '/polityka-konfidentsiinosti';
+---
+
+<section id="contact" class="py-20 lg:py-26 relative overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <div class="ambient-orb absolute -top-16 left-12 w-[480px] h-[480px] rounded-full bg-blue-600/16 blur-[150px]"></div>
+    <div class="ambient-orb absolute bottom-0 right-10 w-[520px] h-[520px] rounded-full bg-sky-500/12 blur-[150px] [animation-delay:-6s]"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <!-- Section Header aligned to global max-w-7xl left rail -->
+    <div class="max-w-2xl mb-10 lg:mb-12">
+      <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
+        06 // {t.sections.contactEyebrow}
+      </p>
+      <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
+        {t.sections.contactTitle}
+      </h2>
+      <p class="mt-3.5 text-slate-300/85 text-base leading-relaxed">
+        {t.sections.contactSubtitle}
+      </p>
+    </div>
+
+    <!-- Perfectly Equal-Height Matched 5 + 7 Glass Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left Unified Office & Messengers Card (5 cols, h-full) -->
+      <div class="lg:col-span-5">
+        <div class="glass-dark rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between gap-8">
+          <div>
+            <p class="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-gold-400 font-semibold mb-5">
+              {t.footer.polandOffice}
+            </p>
+
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-gold-400 flex items-center justify-center shrink-0">
+                  <Icon name="map-pin" class="w-4 h-4" />
+                </div>
+                <span class="text-white font-medium leading-snug">{settings.addressPoland}</span>
+              </li>
+
+              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
+                  <Icon name="phone" class="w-4 h-4" />
+                </div>
+                <a
+                  href={`tel:${settings.phonePoland.replace(/\s+/g, '')}`}
+                  class="font-mono-tech text-white hover:text-sky-300 font-semibold tabular-nums transition-colors"
+                >
+                  {settings.phonePoland}
+                </a>
+              </li>
+
+              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
+                  <Icon name="mail" class="w-4 h-4" />
+                </div>
+                <a
+                  href={`mailto:${settings.email}`}
+                  class="text-white hover:text-sky-300 font-medium transition-colors break-all"
+                >
+                  {settings.email}
+                </a>
+              </li>
+
+              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-gold-400 flex items-center justify-center shrink-0">
+                  <Icon name="clock" class="w-4 h-4" />
+                </div>
+                <span class="text-slate-300 text-xs sm:text-sm leading-snug">
+                  {locale === 'pl' ? settings.workingHoursPl : settings.workingHoursUk}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Bottom-pinned Direct Messengers Row aligned flush with Submit button -->
+          <div class="pt-5 border-t border-white/10 space-y-3">
+            <p class="text-xs font-medium text-slate-300/85">
+              {locale === 'pl'
+                ? 'Szybki kontakt na komunikatorze:'
+                : 'Швидкий зв’язок у месенджері:'}
+            </p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <a
+                href={settings.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="h-12 inline-flex items-center justify-center gap-2 px-3 rounded-xl glass-pill-dark hover:bg-[#229ED9] hover:border-[#38BDF8] text-white text-xs sm:text-sm font-semibold"
+              >
+                <Icon name="telegram" class="w-4 h-4 shrink-0" />
+                <span>Telegram</span>
+              </a>
+              <a
+                href={settings.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="h-12 inline-flex items-center justify-center gap-2 px-3 rounded-xl glass-pill-dark hover:bg-[#25D366] hover:border-[#4ADE80] text-white text-xs sm:text-sm font-semibold"
+              >
+                <Icon name="whatsapp" class="w-4 h-4 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={settings.viberUrl}
+                class="h-12 inline-flex items-center justify-center gap-2 px-3 rounded-xl glass-pill-dark hover:bg-[#7360F2] hover:border-[#A78BFA] text-white text-xs sm:text-sm font-semibold"
+              >
+                <Icon name="viber" class="w-4 h-4 shrink-0" />
+                <span>Viber</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Lead Form Card (7 cols, h-full, identical padding & radius) -->
+      <div class="lg:col-span-7">
+        <div class="glass-dark rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between">
+          <form
+            id="lead-contact-form"
+            class="h-full flex flex-col justify-between gap-5"
+            data-submitting={t.form.submitting}
+            data-submit={t.form.submit}
+            data-error={t.form.errorText}
+          >
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="pageUrl" value={Astro.url.pathname} />
+            <div class="hidden" aria-hidden="true">
+              <label>
+                Company Website
+                <input type="text" name="website_hp" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="space-y-5">
+              <!-- Row 1: Locked label heights + identical 48px (h-12) inputs -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="flex flex-col">
+                  <label for="lead-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2 truncate">
+                    {t.form.nameLabel} *
+                  </label>
+                  <input
+                    id="lead-name"
+                    name="name"
+                    type="text"
+                    required
+                    minlength="2"
+                    placeholder={t.form.namePlaceholder}
+                    class="w-full h-12 px-4 rounded-xl glass-input text-sm"
+                  />
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="lead-contact" class="block text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2 truncate">
+                    {t.form.contactLabel} *
+                  </label>
+                  <input
+                    id="lead-contact"
+                    name="contact"
+                    type="text"
+                    required
+                    minlength="5"
+                    placeholder={t.form.contactPlaceholder}
+                    class="w-full h-12 px-4 rounded-xl glass-input text-sm"
+                  />
+                </div>
+              </div>
+
+              <!-- Row 2: Custom-chevron 48px (h-12) selects matching inputs pixel-for-pixel -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="flex flex-col">
+                  <label for="lead-topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2 truncate">
+                    {t.form.topicLabel}
+                  </label>
+                  <select
+                    id="lead-topic"
+                    name="topic"
+                    class="w-full h-12 px-4 rounded-xl glass-input text-sm cursor-pointer"
+                  >
+                    {preselectedTopic && (
+                      <option value={preselectedTopic} selected>{preselectedTopic}</option>
+                    )}
+                    {t.form.topics.map((topic) => (
+                      <option value={topic}>{topic}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div class="flex flex-col">
+                  <label for="lead-messenger" class="block text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2 truncate">
+                    {t.form.messengerLabel}
+                  </label>
+                  <select
+                    id="lead-messenger"
+                    name="preferredChannel"
+                    class="w-full h-12 px-4 rounded-xl glass-input text-sm cursor-pointer"
+                  >
+                    {t.form.messengers.map((m) => (
+                      <option value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 3: Message textarea -->
+              <div class="flex flex-col">
+                <label for="lead-message" class="block text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2">
+                  {t.form.messageLabel} *
+                </label>
+                <textarea
+                  id="lead-message"
+                  name="message"
+                  rows="4"
+                  required
+                  minlength="10"
+                  placeholder={t.form.messagePlaceholder}
+                  class="w-full p-4 rounded-xl glass-input text-sm resize-y min-h-[116px]"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Bottom-pinned RODO + 48px Submit Button aligned flush with Left Card Messengers -->
+            <div class="pt-4 border-t border-white/10 space-y-4">
+              <div class="flex items-start gap-3">
+                <input
+                  id="lead-rodo"
+                  name="rodo"
+                  type="checkbox"
+                  required
+                  class="mt-0.5 w-4 h-4 rounded border-white/30 bg-white/10 text-sky-500 focus:ring-sky-400 cursor-pointer shrink-0"
+                />
+                <label for="lead-rodo" class="text-xs text-slate-300 leading-relaxed cursor-pointer">
+                  {t.form.rodoConsent}{' '}
+                  <a href={privacyPath} class="text-sky-300 hover:text-white font-semibold underline underline-offset-2">
+                    RODO
+                  </a>
+                </label>
+              </div>
+
+              <button
+                id="lead-submit-btn"
+                type="submit"
+                class="group w-full h-12 px-6 rounded-xl btn-luminous font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                <span id="lead-submit-text">{t.form.submit}</span>
+                <Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
+              </button>
+
+              <div
+                id="lead-success-box"
+                class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-4 text-emerald-100 backdrop-blur-md"
+                role="status"
+              >
+                <p class="font-bold text-sm">{t.form.successTitle}</p>
+                <p class="text-xs text-emerald-200/90 mt-1">{t.form.successText}</p>
+              </div>
+
+              <div
+                id="lead-error-box"
+                class="hidden rounded-2xl bg-red-500/15 border border-red-400/35 p-4 text-red-100 text-xs backdrop-blur-md"
+                role="alert"
+              ></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('lead-contact-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('lead-submit-btn') as HTMLButtonElement | null;
+  const submitText = document.getElementById('lead-submit-text');
+  const successBox = document.getElementById('lead-success-box');
+  const errorBox = document.getElementById('lead-error-box');
+
+  if (form && submitBtn && submitText && successBox && errorBox) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      successBox.classList.add('hidden');
+      errorBox.classList.add('hidden');
+
+      const originalLabel = form.dataset.submit || 'Submit';
+      const submittingLabel = form.dataset.submitting || 'Sending...';
+      const fallbackError = form.dataset.error || 'Error';
+
+      submitBtn.disabled = true;
+      submitText.textContent = submittingLabel;
+
+      try {
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || fallbackError);
+        }
+
+        form.reset();
+        successBox.classList.remove('hidden');
+      } catch (err) {
+        errorBox.textContent = err instanceof Error && err.message ? err.message : fallbackError;
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitText.textContent = originalLabel;
+      }
+    });
+  }
+</script>

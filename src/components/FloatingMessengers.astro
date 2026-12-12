@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  settings: Awaited<ReturnType<typeof import('../lib/content').getSiteSettings>>;
+}
+
+const { locale, settings } = Astro.props;
+const label =
+  locale === 'pl' ? 'Szybki kontakt z adwokatem' : 'Швидкий зв’язок з адвокатом';
+---
+
+<div
+  class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5"
+  aria-label={label}
+>
+  <div id="floating-messenger-list" class="hidden flex-col gap-2 items-end mb-1">
+    <a
+      href={settings.telegramUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#229ED9] text-white text-xs font-semibold transition-colors duration-200"
+    >
+      <Icon name="telegram" class="w-4 h-4 text-[#38BDF8]" />
+      <span>Telegram</span>
+    </a>
+    <a
+      href={settings.whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#25D366] text-white text-xs font-semibold transition-colors duration-200"
+    >
+      <Icon name="whatsapp" class="w-4 h-4 text-[#4ADE80]" />
+      <span>WhatsApp</span>
+    </a>
+    <a
+      href={settings.viberUrl}
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#7360F2] text-white text-xs font-semibold transition-colors duration-200"
+    >
+      <Icon name="viber" class="w-4 h-4 text-[#A78bfa]" />
+      <span>Viber</span>
+    </a>
+  </div>
+
+  <button
+    id="floating-messenger-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="floating-messenger-list"
+    aria-label={label}
+    class="w-13 h-13 rounded-2xl glass-nav text-sky-300 hover:text-white hover:border-white/35 flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+  >
+    <Icon name="telegram" class="w-5 h-5" />
+  </button>
+</div>
+
+<script>
+  const toggle = document.getElementById('floating-messenger-toggle');
+  const list = document.getElementById('floating-messenger-list');
+
+  if (toggle && list) {
+    toggle.addEventListener('click', () => {
+      const isHidden = list.classList.contains('hidden');
+      if (isHidden) {
+        list.classList.remove('hidden');
+        list.classList.add('flex');
+        toggle.setAttribute('aria-expanded', 'true');
+      } else {
+        list.classList.add('hidden');
+        list.classList.remove('flex');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+</script>

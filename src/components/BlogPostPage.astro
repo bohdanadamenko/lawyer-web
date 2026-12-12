@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import ContactSection from './ContactSection.astro';
+import { ui, localizedPath, type Locale } from '../i18n/ui';
+import { getSiteSettings, type getPostBySlug } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  post: NonNullable<Awaited<ReturnType<typeof getPostBySlug>>>;
+}
+
+const { locale, post } = Astro.props;
+const t = ui[locale];
+const settings = await getSiteSettings();
+const lawyerName = locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
+
+const blogBasePath = localizedPath(locale, '/blog');
+const otherBlogBasePath = locale === 'pl' ? '/blog' : '/pl/blog';
+const alternateUrl = post.translationSlug
+  ? `${otherBlogBasePath}/${post.translationSlug}`
+  : otherBlogBasePath;
+---
+
+<BaseLayout
+  locale={locale}
+  title={post.seoTitle || post.title}
+  description={post.seoDescription || post.excerpt}
+  alternateUrl={alternateUrl}
+  articleSchema={{
+    headline: post.title,
+    datePublished: post.publishedDate,
+    description: post.excerpt,
+  }}
+>
+  <div class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
+      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_35%,transparent_95%)]"></div>
+    </div>
+
+    <section class="relative pt-32 sm:pt-38 pb-10 lg:pb-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="font-mono-tech text-xs text-slate-400 mb-6 flex items-center gap-2" aria-label="Breadcrumb">
+          <a href={locale === 'pl' ? '/pl' : '/'} class="hover:text-white transition-colors">
+            {t.nav.home}
+          </a>
+          <span>/</span>
+          <a href={blogBasePath} class="hover:text-white transition-colors">
+            {t.nav.blog}
+          </a>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mb-4">
+          <span class="px-3 py-1 rounded-full glass-pill-dark text-sky-300 font-medium">
+            {t.categories[post.category as keyof typeof t.categories]}
+          </span>
+          <time datetime={post.publishedDate} class="font-mono-tech">{post.publishedDate}</time>
+          <span>•</span>
+          <span class="font-mono-tech">
+            {post.readingTime} {t.sections.minRead}
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-metallic leading-[1.08] tracking-[-0.035em]">
+          {post.title}
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-300/90 leading-relaxed">
+          {post.excerpt}
+        </p>
+      </div>
+    </section>
+
+    <section class="relative pb-18 lg:pb-24">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <article
+          class="glass-dark rounded-[1.75rem] p-6 sm:p-10 lg:p-12 legal-prose"
+          set:html={post.html}
+        />
+
+        <!-- Author Attribution Glass Card -->
+        <div class="mt-6 bento-glass rounded-[1.75rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-white/[0.08] border border-white/15 text-gold-400 flex items-center justify-center shrink-0">
+              <Icon name="scale" class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                {locale === 'pl' ? 'AUTOR PUBLIKACJI' : 'АВТОР ПУБЛІКАЦІЇ'}
+              </p>
+              <p class="text-xl font-bold text-white tracking-tight mt-0.5">
+                {lawyerName}
+              </p>
+              <p class="text-xs text-slate-400">
+                {locale === 'pl'
+                  ? 'Ukraiński adwokat w Polsce (Katowice oraz online)'
+                  : 'Український адвокат у Польщі (м. Катовіце та онлайн)'}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="#contact"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full btn-luminous text-sm font-bold shrink-0"
+          >
+            <span>{t.nav.cta}</span>
+            <Icon name="arrow-right" class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ContactSection locale={locale} settings={settings} />
+</BaseLayout>
