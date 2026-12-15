@@ -7,26 +7,33 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "astro": "ASTRO_TELEMETRY_DISABLED=1 astro"
+    "astro": "ASTRO_TELEMETRY_DISABLED=1 astro",
+    "sanity:seed": "node --env-file-if-exists=.env scripts/seed-sanity.mjs"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^0.12.3",
-    "@astrojs/react": "^4.2.1",
+    "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.3.0",
     "@astrojs/vercel": "^8.1.2",
-    "@keystatic/astro": "^5.0.6",
-    "@keystatic/core": "^0.5.48",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@markdoc/markdoc": "^0.4.0",
+    "@portabletext/to-html": "^2.0.1",
+    "@sanity/astro": "^4.1.2",
+    "@sanity/client": "^7.28.0",
+    "@sanity/icons": "^3.7.0",
+    "@sanity/image-url": "^2.2.0",
     "@tailwindcss/vite": "^4.0.14",
     "astro": "^5.5.2",
-    "@markdoc/markdoc": "^0.4.0",
-    "lucide-react": "^0.487.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "sanity": "^5.31.2",
+    "styled-components": "^6.1.19",
     "tailwindcss": "^4.0.14"
   },
   "devDependencies": {
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
     "typescript": "^5.8.2"
   }
 }

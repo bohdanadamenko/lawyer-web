@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <rect width="64" height="64" rx="14" fill="#0F2342"/>
-  <rect x="3" y="3" width="58" height="58" rx="11" stroke="#C68B2C" stroke-opacity="0.45" stroke-width="1.5"/>
-  <path d="M44 41L50 25L56 41C54.2 42.3 52.1 43 50 43C47.9 43 45.8 42.3 44 41Z" stroke="#D9A441" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M8 41L14 25L20 41C18.2 42.3 16.1 43 14 43C11.9 43 9.8 42.3 8 41Z" stroke="#D9A441" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M21 51H43" stroke="#D9A441" stroke-width="2.75" stroke-linecap="round"/>
-  <path d="M32 14V51" stroke="#D9A441" stroke-width="2.75" stroke-linecap="round"/>
-  <path d="M12 23H16C20 23 26 21 32 18.5C38 21 44 23 48 23H52" stroke="#D9A441" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" stroke="#F0CE7E" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M44 41L50 25L56 41C54.2 42.3 52.1 43 50 43C47.9 43 45.8 42.3 44 41Z" stroke="#F0CE7E" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 41L14 25L20 41C18.2 42.3 16.1 43 14 43C11.9 43 9.8 42.3 8 41Z" stroke="#F0CE7E" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 51H43" stroke="#F0CE7E" stroke-width="2.75" stroke-linecap="round"/>
+  <path d="M32 14V51" stroke="#F0CE7E" stroke-width="2.75" stroke-linecap="round"/>
+  <path d="M12 23H16C20 23 26 21 32 18.5C38 21 44 23 48 23H52" stroke="#F0CE7E" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

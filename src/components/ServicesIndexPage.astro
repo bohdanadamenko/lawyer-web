@@ -25,19 +25,24 @@ const pageTitle =
 ---
 
 <BaseLayout locale={locale} title={pageTitle} alternateUrl={alternateUrl}>
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
-      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_50%_at_50%_15%,#000_35%,transparent_95%)]"></div>
-    </div>
-
-    <section class="relative pt-32 sm:pt-38 pb-12 lg:pb-16">
+    <section class="relative pt-28 sm:pt-34 pb-8 lg:pb-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-          01 // {t.sections.servicesEyebrow}
-        </p>
-        <h1 class="text-4xl sm:text-5xl font-extrabold text-metallic max-w-3xl leading-[1.08] tracking-[-0.035em]">
-          {t.sections.servicesTitle}
+        <div class="inline-flex items-center gap-2.5 mb-3">
+          <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+            <Icon name="scale" class="w-3.5 h-3.5" />
+          </span>
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+            {t.sections.servicesEyebrow}
+          </p>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold max-w-4xl leading-[1.08] tracking-[-0.035em] text-balance">
+          {t.sections.servicesTitle.split(/(🇵🇱|🇺🇦)/g).map((part) =>
+            part === '🇵🇱' || part === '🇺🇦' ? (
+              <span class="inline-block tracking-normal">{part}</span>
+            ) : (
+              <span class="text-metallic">{part}</span>
+            )
+          )}
         </h1>
         <p class="mt-4 text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
           {t.sections.servicesSubtitle}
@@ -45,28 +50,28 @@ const pageTitle =
       </div>
     </section>
 
-    <section class="relative pb-20 lg:pb-26">
+    <section class="relative pb-12 lg:pb-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {services.map((service, idx) => (
             <a
               href={`${servicesBasePath}/${service.slug}`}
-              class="reveal-up group bento-glass rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer"
+              class="reveal-up group bento-glass bento-glass-gold rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer"
             >
               <div>
                 <div class="flex items-center justify-between gap-3 mb-6">
                   <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-white/[0.07] border border-white/15 text-sky-300 group-hover:bg-white group-hover:text-slate-950 flex items-center justify-center transition-all duration-300">
+                    <div class="w-11 h-11 rounded-2xl bg-gold-400/12 border border-gold-400/25 text-gold-400 group-hover:bg-gold-400/22 group-hover:border-gold-400/50 group-hover:text-gold-300 flex items-center justify-center transition-colors duration-200">
                       <Icon name={service.icon} class="w-5 h-5" />
                     </div>
-                    <span class="font-mono-tech text-xs text-slate-500">0{idx + 1}</span>
+                    <span class="font-mono-tech text-xs text-slate-400 group-hover:text-gold-300 transition-colors duration-200">0{idx + 1}</span>
                   </div>
-                  <span class="text-xs font-medium px-3.5 py-1 rounded-full glass-pill-dark text-slate-300">
+                  <span class="text-xs font-medium px-3.5 py-1 rounded-full glass-pill-dark text-slate-300 group-hover:border-gold-400/35">
                     {t.categories[service.category as keyof typeof t.categories]}
                   </span>
                 </div>
 
-                <h2 class="text-2xl font-bold text-white tracking-[-0.025em] mb-3">
+                <h2 class="text-2xl font-bold text-white group-hover:text-gold-300 tracking-[-0.025em] mb-3 transition-colors duration-200">
                   {service.title}
                 </h2>
                 <p class="text-sm sm:text-[15px] text-slate-400 leading-relaxed mb-6">
@@ -74,10 +79,10 @@ const pageTitle =
                 </p>
 
                 {service.highlights && service.highlights.length > 0 && (
-                  <ul class="space-y-2.5 border-t border-white/[0.08] pt-5 mb-6">
+                  <ul class="space-y-2.5 border-t border-white/[0.08] group-hover:border-gold-400/20 transition-colors duration-200 pt-5 mb-6">
                     {service.highlights.map((item) => (
                       <li class="flex items-start gap-2.5 text-sm text-slate-300/90">
-                        <span class="w-4.5 h-4.5 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="w-4.5 h-4.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
                           <Icon name="check" class="w-3 h-3" />
                         </span>
                         <span>{item}</span>
@@ -87,7 +92,7 @@ const pageTitle =
                 )}
               </div>
 
-              <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-sky-300 transition-colors">
+              <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-gold-300 transition-colors">
                 <span>{t.sections.readMore}</span>
                 <Icon name="arrow-right" class="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
               </div>
@@ -96,7 +101,6 @@ const pageTitle =
         </div>
       </div>
     </section>
-  </div>
 
   <ContactSection locale={locale} settings={settings} />
 </BaseLayout>

@@ -3,11 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import ContactSection from './ContactSection.astro';
 import { ui, type Locale } from '../i18n/ui';
-import { getSiteSettings, getServices, type getServiceBySlug } from '../lib/content';
+import { getSiteSettings, getServices, type ServiceWithHtml } from '../lib/content';
 
 interface Props {
   locale: Locale;
-  service: NonNullable<Awaited<ReturnType<typeof getServiceBySlug>>>;
+  service: ServiceWithHtml;
 }
 
 const { locale, service } = Astro.props;
@@ -32,13 +32,7 @@ const otherServices = allServices.filter((s) => s.slug !== service.slug);
   description={service.seoDescription || service.shortDescription}
   alternateUrl={alternateUrl}
 >
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
-      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_35%,transparent_95%)]"></div>
-    </div>
-
-    <section class="relative pt-32 sm:pt-38 pb-12 lg:pb-16">
+    <section class="relative pt-28 sm:pt-34 pb-8 lg:pb-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav class="font-mono-tech text-xs text-slate-400 mb-6 flex items-center gap-2" aria-label="Breadcrumb">
           <a href={locale === 'pl' ? '/pl' : '/'} class="hover:text-white transition-colors">
@@ -66,7 +60,7 @@ const otherServices = allServices.filter((s) => s.slug !== service.slug);
     </section>
 
     <!-- Main Content + Glass Sidebar -->
-    <section class="relative pb-20 lg:pb-26">
+    <section class="relative pb-12 lg:pb-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div class="lg:col-span-8 space-y-6">
@@ -97,7 +91,7 @@ const otherServices = allServices.filter((s) => s.slug !== service.slug);
           <!-- Sticky Glass Sidebar -->
           <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
             <div class="bento-glass rounded-[1.75rem] p-7">
-              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-sky-400">
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
                 {locale === 'pl' ? 'KONSULTACJA PRAWNA' : 'КОНСУЛЬТАЦІЯ АДВОКАТА'}
               </p>
               <h3 class="text-2xl font-bold text-white mt-1.5 tracking-[-0.02em]">
@@ -149,7 +143,24 @@ const otherServices = allServices.filter((s) => s.slug !== service.slug);
         </div>
       </div>
     </section>
-  </div>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-val]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const val = btn.getAttribute('data-copy-val') || '';
+        const prev = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(val);
+          btn.textContent = '✓';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1800);
+        } catch {
+          // Fallback ignored
+        }
+      });
+    });
+  </script>
 
   <ContactSection
     locale={locale}

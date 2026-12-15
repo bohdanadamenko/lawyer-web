@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
 import { type Locale } from '../i18n/ui';
 import { getSiteSettings } from '../lib/content';
 
@@ -18,16 +19,16 @@ const title =
 ---
 
 <BaseLayout locale={locale} title={title} alternateUrl={alternateUrl}>
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.20),transparent_70%)]"></div>
-    </div>
-
-    <section class="relative pt-32 sm:pt-38 pb-10">
+    <section class="relative pt-28 sm:pt-34 pb-8">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-          LEGAL // RODO & GDPR
-        </p>
+        <div class="inline-flex items-center gap-2.5 mb-3">
+          <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+            <Icon name="shield" class="w-3.5 h-3.5" />
+          </span>
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+            RODO & GDPR
+          </p>
+        </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-metallic tracking-[-0.03em]">
           {locale === 'pl'
             ? 'Polityka Prywatności oraz Klauzula Informacyjna RODO'
@@ -36,7 +37,7 @@ const title =
       </div>
     </section>
 
-    <section class="relative pb-20 lg:pb-26">
+    <section class="relative pb-12 lg:pb-16">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="glass-dark rounded-[1.75rem] p-6 sm:p-10 legal-prose">
           {locale === 'pl' ? (
@@ -85,5 +86,4 @@ const title =
         </div>
       </div>
     </section>
-  </div>
 </BaseLayout>

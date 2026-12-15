@@ -1,0 +1,153 @@
+---
+import Icon from './Icon.astro';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  category: string;
+  coverImageUrl?: string | null;
+  coverAspectRatio?: number | null;
+  alt: string;
+  locale: Locale;
+  aspectClass?: string;
+}
+
+const {
+  category,
+  coverImageUrl,
+  coverAspectRatio,
+  alt,
+  locale,
+  aspectClass = 'aspect-[16/10]',
+} = Astro.props;
+
+// Square (1:1) or vertical posters (< 1.25) render uncropped over a soft blurred glass backdrop
+const isSquareOrPortrait =
+  typeof coverAspectRatio === 'number' && coverAspectRatio < 1.25;
+
+const themes: Record<
+  string,
+  { icon: string; gradient: string; badge: string; code: string }
+> = {
+  legalization: {
+    icon: 'file-check',
+    gradient:
+      'radial-gradient(85% 85% at 20% 20%, rgba(56, 189, 248, 0.24) 0%, transparent 65%), radial-gradient(80% 80% at 85% 85%, rgba(240, 206, 126, 0.22) 0%, transparent 65%), linear-gradient(145deg, #10203D 0%, #0A1428 100%)',
+    badge: 'text-gold-400 border-gold-400/35 bg-gold-400/14',
+    code: locale === 'pl' ? 'PRAWO MIGRACYJNE • PL' : 'МІГРАЦІЙНЕ ПРАВО • PL',
+  },
+  family: {
+    icon: 'users',
+    gradient:
+      'radial-gradient(85% 85% at 80% 20%, rgba(240, 206, 126, 0.24) 0%, transparent 65%), radial-gradient(80% 80% at 15% 85%, rgba(96, 165, 250, 0.20) 0%, transparent 65%), linear-gradient(145deg, #132240 0%, #0A1428 100%)',
+    badge: 'text-gold-300 border-gold-400/35 bg-gold-400/14',
+    code: locale === 'pl' ? 'PRAWO RODZINNE • PL / UA' : 'СІМЕЙНЕ ПРАВО • PL / UA',
+  },
+  property: {
+    icon: 'scroll',
+    gradient:
+      'radial-gradient(85% 85% at 25% 25%, rgba(52, 211, 153, 0.20) 0%, transparent 65%), radial-gradient(80% 80% at 85% 80%, rgba(240, 206, 126, 0.22) 0%, transparent 65%), linear-gradient(145deg, #10233E 0%, #0A1428 100%)',
+    badge: 'text-emerald-300 border-emerald-400/30 bg-emerald-400/12',
+    code: locale === 'pl' ? 'SPADKI I MAJĄTEK • UA' : 'СПАДЩИНА ТА МАЙНО • UA',
+  },
+  labor: {
+    icon: 'briefcase',
+    gradient:
+      'radial-gradient(85% 85% at 20% 80%, rgba(56, 189, 248, 0.24) 0%, transparent 65%), radial-gradient(75% 75% at 85% 20%, rgba(240, 206, 126, 0.18) 0%, transparent 65%), linear-gradient(145deg, #112242 0%, #0A1428 100%)',
+    badge: 'text-sky-300 border-sky-400/30 bg-sky-400/12',
+    code: locale === 'pl' ? 'PRAWO PRACY I UMOWY' : 'ТРУДОВЕ ПРАВО ТА ДОГОВОРИ',
+  },
+  litigation: {
+    icon: 'shield',
+    gradient:
+      'radial-gradient(85% 85% at 50% 15%, rgba(240, 206, 126, 0.25) 0%, transparent 65%), radial-gradient(80% 80% at 20% 85%, rgba(59, 130, 246, 0.20) 0%, transparent 65%), linear-gradient(145deg, #13223F 0%, #0A1428 100%)',
+    badge: 'text-gold-400 border-gold-400/35 bg-gold-400/14',
+    code: locale === 'pl' ? 'PRAKTYKA SĄDOWA' : 'СУДОВА ПРАКТИКА',
+  },
+};
+
+const theme = themes[category] || themes.legalization;
+---
+
+<div
+  class:list={[
+    'relative w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0B1426]',
+    aspectClass,
+  ]}
+>
+  {coverImageUrl ? (
+    isSquareOrPortrait ? (
+      <div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+        <!-- Ambient blurred backdrop matching the image palette -->
+        <img
+          src={coverImageUrl}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          class="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-45 saturate-125"
+        />
+        <div
+          class="pointer-events-none absolute inset-0 bg-[#081020]/35"
+          aria-hidden="true"
+        />
+        <!-- Full uncropped square / vertical image -->
+        <img
+          src={coverImageUrl}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          class="relative z-10 max-h-full max-w-full w-auto h-full object-contain p-2 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+        />
+      </div>
+    ) : (
+      <>
+        <img
+          src={coverImageUrl}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
+        />
+        <div
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#091122]/65 via-transparent to-transparent"
+          aria-hidden="true"
+        />
+      </>
+    )
+  ) : (
+    <div
+      class="w-full h-full relative flex flex-col justify-between p-5 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+      style={`background: ${theme.gradient};`}
+    >
+      <div
+        class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full border border-white/[0.07]"
+        aria-hidden="true"
+      />
+      <div
+        class="pointer-events-none absolute -right-3 -top-3 w-28 h-28 rounded-full border border-gold-400/[0.14]"
+        aria-hidden="true"
+      />
+
+      <div class="relative z-10 flex items-center justify-between">
+        <span class="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-slate-300/80 font-semibold">
+          {theme.code}
+        </span>
+        <span class="font-mono-tech text-[10px] text-gold-300/80 font-semibold">
+          🇵🇱 🇺🇦
+        </span>
+      </div>
+
+      <div class="relative z-10 flex items-end justify-between">
+        <div
+          class:list={[
+            'w-11 h-11 rounded-2xl border backdrop-blur-md flex items-center justify-center shadow-lg',
+            theme.badge,
+          ]}
+        >
+          <Icon name={theme.icon} class="w-5 h-5" />
+        </div>
+        <span class="h-px w-16 bg-gradient-to-r from-transparent via-gold-400/45 to-transparent" />
+      </div>
+    </div>
+  )}
+</div>

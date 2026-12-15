@@ -14,18 +14,19 @@ const privacyPath =
   locale === 'pl' ? '/pl/polityka-prywatnosci' : '/polityka-konfidentsiinosti';
 ---
 
-<section id="contact" class="py-20 lg:py-26 relative overflow-hidden">
-  <div class="absolute inset-0 pointer-events-none overflow-hidden">
-    <div class="ambient-orb absolute -top-16 left-12 w-[480px] h-[480px] rounded-full bg-blue-600/16 blur-[150px]"></div>
-    <div class="ambient-orb absolute bottom-0 right-10 w-[520px] h-[520px] rounded-full bg-sky-500/12 blur-[150px] [animation-delay:-6s]"></div>
-  </div>
-
+<section id="contact" class="py-4 lg:py-5 relative">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="section-shell section-shell-warm p-6 sm:p-9 lg:p-11">
     <!-- Section Header aligned to global max-w-7xl left rail -->
-    <div class="max-w-2xl mb-10 lg:mb-12">
-      <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-        06 // {t.sections.contactEyebrow}
-      </p>
+    <div class="max-w-2xl mb-8 lg:mb-10">
+      <div class="inline-flex items-center gap-2.5 mb-3">
+        <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+          <Icon name="mail" class="w-3.5 h-3.5" />
+        </span>
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+          {t.sections.contactEyebrow}
+        </p>
+      </div>
       <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
         {t.sections.contactTitle}
       </h2>
@@ -137,6 +138,7 @@ const privacyPath =
           >
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="pageUrl" value={Astro.url.pathname} />
+            <input type="hidden" name="formTs" id="lead-form-ts" value="" />
             <div class="hidden" aria-hidden="true">
               <label>
                 Company Website
@@ -277,15 +279,21 @@ const privacyPath =
         </div>
       </div>
     </div>
+    </div>
   </div>
 </section>
 
 <script>
   const form = document.getElementById('lead-contact-form') as HTMLFormElement | null;
+  const formTsInput = document.getElementById('lead-form-ts') as HTMLInputElement | null;
   const submitBtn = document.getElementById('lead-submit-btn') as HTMLButtonElement | null;
   const submitText = document.getElementById('lead-submit-text');
   const successBox = document.getElementById('lead-success-box');
   const errorBox = document.getElementById('lead-error-box');
+
+  if (formTsInput) {
+    formTsInput.value = String(Date.now());
+  }
 
   if (form && submitBtn && submitText && successBox && errorBox) {
     form.addEventListener('submit', async (e) => {
@@ -317,6 +325,7 @@ const privacyPath =
         }
 
         form.reset();
+        if (formTsInput) formTsInput.value = String(Date.now());
         successBox.classList.remove('hidden');
       } catch (err) {
         errorBox.textContent = err instanceof Error && err.message ? err.message : fallbackError;

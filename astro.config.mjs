@@ -1,10 +1,27 @@
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import react from '@astrojs/react';
-import markdoc from '@astrojs/markdoc';
-import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
-import keystatic from '@keystatic/astro';
+import sanity from '@sanity/astro';
 import tailwindcss from '@tailwindcss/vite';
+
+const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
+const sanityProjectId = (
+  env.PUBLIC_SANITY_PROJECT_ID ||
+  process.env.PUBLIC_SANITY_PROJECT_ID ||
+  ''
+).trim();
+const sanityDataset = (
+  env.PUBLIC_SANITY_DATASET ||
+  process.env.PUBLIC_SANITY_DATASET ||
+  'production'
+).trim();
+
+const isSanityReady =
+  Boolean(sanityProjectId) &&
+  sanityProjectId !== 'unconfigured-project' &&
+  sanityProjectId !== 'your_project_id' &&
+  /^[a-z0-9-]+$/.test(sanityProjectId);
 
 export default defineConfig({
   site: 'https://www.krainii.com.ua',
@@ -21,18 +38,17 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    markdoc(),
-    keystatic(),
-    sitemap({
-      i18n: {
-        defaultLocale: 'uk',
-        locales: {
-          uk: 'uk-UA',
-          pl: 'pl-PL',
-        },
-      },
-      filter: (page) => !page.includes('/keystatic'),
-    }),
+    ...(isSanityReady
+      ? [
+          sanity({
+            projectId: sanityProjectId,
+            dataset: sanityDataset || 'production',
+            useCdn: false,
+            apiVersion: '2025-02-01',
+            studioBasePath: '/studio',
+          }),
+        ]
+      : []),
   ],
   vite: {
     plugins: [tailwindcss()],

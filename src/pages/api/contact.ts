@@ -2,6 +2,32 @@ import type { APIRoute } from 'astro';
 
 export const prerender = false;
 
+// Lightweight per-instance IP rate limiter (max 4 requests per 10 minutes per IP)
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_REQUESTS = 4;
+const ipHits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (ipHits.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    ipHits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  ipHits.set(ip, recent);
+
+  // Prevent unbounded map growth across long-lived warm containers
+  if (ipHits.size > 500) {
+    for (const [key, timestamps] of ipHits) {
+      if (timestamps.every((ts) => now - ts >= RATE_WINDOW_MS)) {
+        ipHits.delete(key);
+      }
+    }
+  }
+  return false;
+}
+
 function escapeHtml(input: string): string {
   return input
     .replace(/&/g, '&amp;')
@@ -12,6 +38,24 @@ function escapeHtml(input: string): string {
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    // 1. Cross-origin CSRF / external bot guard in production
+    const origin = request.headers.get('origin');
+    if (import.meta.env.PROD && origin) {
+      const requestHost = new URL(request.url).host;
+      let originHost = '';
+      try {
+        originHost = new URL(origin).host;
+      } catch {
+        originHost = '';
+      }
+      if (originHost !== requestHost) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Forbidden origin' }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return new Response(
@@ -22,7 +66,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const locale = body.locale === 'pl' ? 'pl' : 'uk';
 
-    // Honeypot anti-spam check
+    // 2. Honeypot & instant-submit (< 1.5s) bot traps
     if (body.website_hp && String(body.website_hp).trim().length > 0) {
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
@@ -30,18 +74,46 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
+    const formTs = Number(body.formTs ?? 0);
+    if (formTs > 0 && Date.now() - formTs < 1500) {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    // 3. Per-IP burst rate limiting
+    const forwardedFor = request.headers.get('x-forwarded-for');
+    const clientIp =
+      (forwardedFor ? forwardedFor.split(',')[0].trim() : '') ||
+      request.headers.get('x-real-ip') ||
+      'unknown';
+
+    if (clientIp !== 'unknown' && isRateLimited(clientIp)) {
+      const rateMsg =
+        locale === 'pl'
+          ? 'Zbyt wiele zgłoszeń w krótkim czasie. Spróbuj ponownie za kilka minut lub napisz na Telegram / WhatsApp.'
+          : 'Забагато запитів за короткий час. Спробуйте через кілька хвилин або напишіть напряму у Telegram / WhatsApp.';
+      return new Response(
+        JSON.stringify({ ok: false, error: rateMsg }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 4. Field & RODO consent validation (aligned with client minlength="10")
     const name = String(body.name ?? '').trim().slice(0, 120);
     const contact = String(body.contact ?? '').trim().slice(0, 120);
     const topic = String(body.topic ?? '').trim().slice(0, 200);
     const preferredChannel = String(body.preferredChannel ?? '').trim().slice(0, 80);
     const message = String(body.message ?? '').trim().slice(0, 3000);
     const pageUrl = String(body.pageUrl ?? '/').trim().slice(0, 200);
+    const rodoAccepted = Boolean(body.rodo);
 
-    if (name.length < 2 || contact.length < 5 || message.length < 5) {
+    if (!rodoAccepted || name.length < 2 || contact.length < 5 || message.length < 10) {
       const validationMsg =
         locale === 'pl'
-          ? 'Proszę poprawnie wypełnić imię, dane kontaktowe oraz opis sprawy.'
-          : 'Будь ласка, заповніть ім’я, контакт для зв’язку та короткий опис питання.';
+          ? 'Proszę poprawnie wypełnić imię, dane kontaktowe, opis sprawy (min. 10 znaków) oraz zgodę RODO.'
+          : 'Будь ласка, заповніть ім’я, контакт для зв’язку, опис питання (мін. 10 символів) та згоду RODO.';
       return new Response(
         JSON.stringify({ ok: false, error: validationMsg }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
@@ -65,7 +137,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const deliveries: Promise<boolean>[] = [];
 
-    // 1. Telegram Bot Delivery
+    // 5. Telegram Bot Delivery
     if (telegramToken && telegramChatId) {
       const tgText = [
         `<b>⚖️ Нова заявка з сайту Krainii Legal (${locale.toUpperCase()})</b>`,
@@ -94,11 +166,11 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    // 2. Email Delivery via Resend
+    // 6. Email Delivery via Resend
     if (resendApiKey) {
       const htmlEmail = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 600px; color: #0F172A;">
-          <h2 style="color: #0F2342; border-bottom: 2px solid #C68B2C; padding-bottom: 8px;">
+          <h2 style="color: #0F2342; border-bottom: 2px solid #DFB553; padding-bottom: 8px;">
             Нова заявка з сайту Krainii Legal (${escapeHtml(locale.toUpperCase())})
           </h2>
           <p><strong>Ім’я клієнта:</strong> ${escapeHtml(name)}</p>

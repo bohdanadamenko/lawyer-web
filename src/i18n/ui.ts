@@ -60,13 +60,13 @@ export const ui = {
     },
     sections: {
       servicesEyebrow: 'Сфери практики',
-      servicesTitle: 'Комплексна юридична допомога у Польщі та Україні',
+      servicesTitle: 'Комплексна юридична допомога у Польщі\u00A0🇵🇱 та Україні\u00A0🇺🇦',
       servicesSubtitle:
         'Ретельне вивчення обставин справи та документів із використанням усіх законних механізмів захисту інтересів клієнта.',
       allServices: 'Переглянути всі послуги',
       readMore: 'Детальніше',
       whyEyebrow: 'Підхід до справи',
-      whyTitle: 'Чому клієнти довіряють вирішення складних справ мені',
+      whyTitle: 'Чому клієнти довіряють вирішення складних справ саме\u00A0мені',
       whyItems: [
         {
           title: 'Транскордонна експертиза (Польща — Україна)',
@@ -208,13 +208,13 @@ export const ui = {
     },
     sections: {
       servicesEyebrow: 'Obszary praktyki',
-      servicesTitle: 'Kompleksowe wsparcie prawne w Polsce i w Ukrainie',
+      servicesTitle: 'Kompleksowe wsparcie prawne w Polsce\u00A0🇵🇱 i w Ukrainie\u00A0🇺🇦',
       servicesSubtitle:
         'Szczegółowa analiza stanu faktycznego i dokumentów z wykorzystaniem wszystkich dostępnych instrumentów prawnych dla skutecznej ochrony interesów klienta.',
       allServices: 'Zobacz wszystkie usługi',
       readMore: 'Szczegóły usługi',
       whyEyebrow: 'Standardy pracy',
-      whyTitle: 'Dlaczego klienci powierzają mi swoje sprawy prawne',
+      whyTitle: 'Dlaczego klienci powierzają prowadzenie skomplikowanych spraw właśnie\u00A0mnie',
       whyItems: [
         {
           title: 'Praktyka transgraniczna (Polska — Ukraina)',

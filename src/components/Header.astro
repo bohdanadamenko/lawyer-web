@@ -51,16 +51,16 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
           {t.nav.home}
         </a>
         <a
-          href={servicesPath}
-          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
-        >
-          {t.nav.services}
-        </a>
-        <a
           href={aboutAnchor}
           class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
         >
           {t.nav.about}
+        </a>
+        <a
+          href={servicesPath}
+          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+        >
+          {t.nav.services}
         </a>
         <a
           href={blogPath}
@@ -103,7 +103,7 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
             <!-- Subtle razor-thin dual-color flag light accent along bottom edge -->
             <span
               class:list={[
-                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#3B82F6_0%,#3B82F6_50%,#FACC15_50%,#FACC15_100%)] transition-opacity duration-200',
+                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#0057B7_0%,#0057B7_50%,#FFD700_50%,#FFD700_100%)] transition-opacity duration-200',
                 locale === 'uk' ? 'opacity-95' : 'opacity-35',
               ]}
               aria-hidden="true"
@@ -168,11 +168,11 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
         <a href={localizedPath(locale, '/')} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
           {t.nav.home}
         </a>
-        <a href={servicesPath} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
-          {t.nav.services}
-        </a>
         <a href={aboutAnchor} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
           {t.nav.about}
+        </a>
+        <a href={servicesPath} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
+          {t.nav.services}
         </a>
         <a href={blogPath} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
           {t.nav.blog}

@@ -1,25 +1,46 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
+import BlogCover from './BlogCover.astro';
 import ContactSection from './ContactSection.astro';
 import { ui, localizedPath, type Locale } from '../i18n/ui';
-import { getSiteSettings, type getPostBySlug } from '../lib/content';
+import { getSiteSettings, getPosts, type PostWithHtml } from '../lib/content';
 
 interface Props {
   locale: Locale;
-  post: NonNullable<Awaited<ReturnType<typeof getPostBySlug>>>;
+  post: PostWithHtml;
 }
 
 const { locale, post } = Astro.props;
 const t = ui[locale];
-const settings = await getSiteSettings();
-const lawyerName = locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
+const [settings, allPosts] = await Promise.all([
+  getSiteSettings(),
+  getPosts(locale),
+]);
+const lawyerName =
+  locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
 
 const blogBasePath = localizedPath(locale, '/blog');
 const otherBlogBasePath = locale === 'pl' ? '/blog' : '/pl/blog';
 const alternateUrl = post.translationSlug
   ? `${otherBlogBasePath}/${post.translationSlug}`
   : otherBlogBasePath;
+
+const relatedPosts = allPosts
+  .filter((p) => p.slug !== post.slug)
+  .slice(0, 2);
+
+const siteOrigin = (
+  Astro.site?.toString() || 'https://www.krainii.com.ua'
+).replace(/\/$/, '');
+const canonicalArticleUrl = `${siteOrigin}${blogBasePath}/${post.slug}`;
+const encodedUrl = encodeURIComponent(canonicalArticleUrl);
+const encodedTitle = encodeURIComponent(post.title);
+
+const telegramShare = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`;
+const whatsappShare = `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`;
+const facebookShare = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+const hasToc = post.toc && post.toc.length > 0;
 ---
 
 <BaseLayout
@@ -33,83 +54,408 @@ const alternateUrl = post.translationSlug
     description: post.excerpt,
   }}
 >
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),transparent_70%)]"></div>
-      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_35%,transparent_95%)]"></div>
-    </div>
+  <!-- Fixed Top Reading Progress Bar -->
+  <div
+    class="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none bg-transparent"
+    aria-hidden="true"
+  >
+    <div
+      id="reading-progress-bar"
+      class="h-full w-0 bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 shadow-[0_0_12px_rgba(240,206,126,0.75)] transition-[width] duration-75 ease-out"
+    />
+  </div>
 
-    <section class="relative pt-32 sm:pt-38 pb-10 lg:pb-14">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="font-mono-tech text-xs text-slate-400 mb-6 flex items-center gap-2" aria-label="Breadcrumb">
-          <a href={locale === 'pl' ? '/pl' : '/'} class="hover:text-white transition-colors">
-            {t.nav.home}
-          </a>
-          <span>/</span>
-          <a href={blogBasePath} class="hover:text-white transition-colors">
-            {t.nav.blog}
-          </a>
-        </nav>
+  <!-- Article Header -->
+  <section class="relative pt-28 sm:pt-34 pb-6 lg:pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav
+        class="font-mono-tech text-xs text-slate-400 mb-6 flex items-center gap-2"
+        aria-label="Breadcrumb"
+      >
+        <a
+          href={locale === 'pl' ? '/pl' : '/'}
+          class="hover:text-white transition-colors"
+        >
+          {t.nav.home}
+        </a>
+        <span>/</span>
+        <a href={blogBasePath} class="hover:text-white transition-colors">
+          {t.nav.blog}
+        </a>
+      </nav>
 
+      <div class="max-w-4xl">
         <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mb-4">
-          <span class="px-3 py-1 rounded-full glass-pill-dark text-sky-300 font-medium">
-            {t.categories[post.category as keyof typeof t.categories]}
+          <span class="px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 font-semibold">
+            {t.categories[post.category as keyof typeof t.categories] ||
+              post.category}
           </span>
-          <time datetime={post.publishedDate} class="font-mono-tech">{post.publishedDate}</time>
+          <time datetime={post.publishedDate} class="font-mono-tech">
+            {post.publishedDate}
+          </time>
           <span>•</span>
           <span class="font-mono-tech">
             {post.readingTime} {t.sections.minRead}
           </span>
         </div>
 
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-metallic leading-[1.08] tracking-[-0.035em]">
+        <h1 class="text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.035em] text-balance">
           {post.title}
         </h1>
+
         <p class="mt-4 text-base sm:text-lg text-slate-300/90 leading-relaxed">
           {post.excerpt}
         </p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="relative pb-18 lg:pb-24">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <article
-          class="glass-dark rounded-[1.75rem] p-6 sm:p-10 lg:p-12 legal-prose"
-          set:html={post.html}
-        />
-
-        <!-- Author Attribution Glass Card -->
-        <div class="mt-6 bento-glass rounded-[1.75rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-white/[0.08] border border-white/15 text-gold-400 flex items-center justify-center shrink-0">
-              <Icon name="scale" class="w-5 h-5" />
+  <!-- Main 2-Column Editorial Layout (Article + Sticky Table of Contents) -->
+  <section class="relative pb-10 lg:pb-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Article Column -->
+        <div class:list={[hasToc ? 'lg:col-span-8' : 'lg:col-span-10 lg:col-start-2']}>
+          {post.coverImageUrl && (
+            <div class="mb-6 bento-glass rounded-3xl p-2.5">
+              {typeof post.coverAspectRatio === 'number' && post.coverAspectRatio < 1.25 ? (
+                <div class="relative overflow-hidden rounded-2xl border border-white/12 bg-[#0B1426] py-6 px-4 flex items-center justify-center">
+                  <img
+                    src={post.coverImageUrl}
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    decoding="async"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl opacity-40 saturate-125"
+                  />
+                  <img
+                    src={post.coverImageUrl}
+                    alt={post.coverImageAlt || post.title}
+                    loading="eager"
+                    decoding="async"
+                    class="relative z-10 max-h-[480px] w-auto max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-white/15"
+                  />
+                </div>
+              ) : (
+                <div class="relative overflow-hidden rounded-2xl border border-white/12 bg-[#0B1426]">
+                  <img
+                    src={post.coverImageUrl}
+                    alt={post.coverImageAlt || post.title}
+                    loading="eager"
+                    decoding="async"
+                    class="w-full h-auto max-h-[520px] object-cover"
+                  />
+                </div>
+              )}
             </div>
-            <div>
-              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                {locale === 'pl' ? 'AUTOR PUBLIKACJI' : 'АВТОР ПУБЛІКАЦІЇ'}
-              </p>
-              <p class="text-xl font-bold text-white tracking-tight mt-0.5">
-                {lawyerName}
-              </p>
-              <p class="text-xs text-slate-400">
-                {locale === 'pl'
-                  ? 'Ukraiński adwokat w Polsce (Katowice oraz online)'
-                  : 'Український адвокат у Польщі (м. Катовіце та онлайн)'}
-              </p>
+          )}
+
+          {post.layoutMode === 'cards' && post.sectionCards && post.sectionCards.length > 0 ? (
+            <div
+              id="blog-article-body"
+              class="space-y-5 legal-prose"
+              set:html={post.html}
+            />
+          ) : (
+            <article
+              id="blog-article-body"
+              class="glass-dark rounded-[2rem] p-6 sm:p-10 lg:p-12 legal-prose"
+              set:html={post.html}
+            />
+          )}
+
+          <!-- Share Article Bar -->
+          <div class="mt-6 bento-glass rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                <Icon name="book-open" class="w-4 h-4" />
+              </span>
+              <div>
+                <p class="text-sm font-bold text-white">
+                  {locale === 'pl'
+                    ? 'Udostępnij artykuł znajomym'
+                    : 'Поділитися статтею'}
+                </p>
+                <p class="text-xs text-slate-400">
+                  {locale === 'pl'
+                    ? 'Wyślij materiał na komunikatorze lub skopiuj link'
+                    : 'Перешліть матеріал у месенджер або скопіюйте посилання'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href={telegramShare}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#229ED9] hover:border-[#38BDF8] text-white text-xs font-semibold"
+              >
+                <Icon name="telegram" class="w-3.5 h-3.5" />
+                <span>Telegram</span>
+              </a>
+              <a
+                href={whatsappShare}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#25D366] hover:border-[#4ADE80] text-white text-xs font-semibold"
+              >
+                <Icon name="whatsapp" class="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={facebookShare}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#1877F2] hover:border-[#60A5FA] text-white text-xs font-semibold"
+              >
+                <span>Facebook</span>
+              </a>
+              <button
+                id="copy-article-link-btn"
+                type="button"
+                data-url={canonicalArticleUrl}
+                data-label-default={locale === 'pl' ? 'Kopiuj link' : 'Копіювати'}
+                data-label-copied={locale === 'pl' ? 'Skopiowano ✓' : 'Скопійовано ✓'}
+                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:border-gold-400/50 hover:text-gold-300 text-white text-xs font-semibold cursor-pointer"
+              >
+                <span id="copy-article-link-text">
+                  {locale === 'pl' ? 'Kopiuj link' : 'Копіювати'}
+                </span>
+              </button>
             </div>
           </div>
 
-          <a
-            href="#contact"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full btn-luminous text-sm font-bold shrink-0"
-          >
-            <span>{t.nav.cta}</span>
-            <Icon name="arrow-right" class="w-4 h-4" />
-          </a>
+          <!-- Author Attribution Card with Real Portrait -->
+          <div class="mt-6 bento-glass rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <picture class="shrink-0">
+                <source srcset="/images/oleksandr-krainii.webp" type="image/webp" />
+                <img
+                  src="/images/oleksandr-krainii.jpg"
+                  alt={lawyerName}
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-16 h-16 rounded-2xl object-cover object-[60%_18%] ring-1 ring-gold-400/40"
+                />
+              </picture>
+              <div>
+                <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
+                  {locale === 'pl' ? 'AUTOR PUBLIKACJI' : 'АВТОР ПУБЛІКАЦІЇ'}
+                </p>
+                <p class="text-xl font-bold text-white tracking-tight mt-0.5">
+                  {lawyerName}
+                </p>
+                <p class="text-xs sm:text-sm text-slate-300/85 mt-0.5">
+                  {locale === 'pl'
+                    ? 'Adwokat z wieloletnim doświadczeniem praktycznym w 🇺🇦🇵🇱 (Katowice i online)'
+                    : 'Адвокат із багаторічним практичним досвідом захисту клієнтів в 🇺🇦🇵🇱 (Катовіце та онлайн)'}
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="#contact"
+              class="h-12 inline-flex items-center justify-center gap-2 px-6 rounded-full btn-luminous text-sm font-bold shrink-0"
+            >
+              <span>{t.nav.cta}</span>
+              <Icon name="arrow-right" class="w-4 h-4" />
+            </a>
+          </div>
         </div>
+
+        <!-- Right Sticky Table of Contents & Quick Consultation Sidebar -->
+        {hasToc && (
+          <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+            <div class="bento-glass rounded-3xl p-6">
+              <div class="flex items-center gap-2.5 pb-4 mb-4 border-b border-white/10">
+                <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                  <Icon name="list-checks" class="w-3.5 h-3.5" />
+                </span>
+                <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
+                  {locale === 'pl' ? 'SPIS TREŚCI' : 'ЗМІСТ СТАТТІ'}
+                </p>
+              </div>
+
+              <nav aria-label={locale === 'pl' ? 'Spis treści' : 'Зміст статті'}>
+                <ul class="space-y-1.5 text-sm">
+                  {post.toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.id}`}
+                        data-toc-link={item.id}
+                        class:list={[
+                          'toc-link block py-1.5 px-3 rounded-xl text-slate-300/85 hover:text-white hover:bg-white/[0.05] border-l-2 border-transparent transition-colors duration-200 leading-snug',
+                          item.level === 3 ? 'pl-6 text-xs' : 'text-[13.5px] font-medium',
+                        ]}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            <!-- Compact Quick Consultation Sidebar Card -->
+            <div class="bento-glass bento-glass-gold rounded-3xl p-6 space-y-4">
+              <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
+                {locale === 'pl' ? 'POTRZEBUJESZ POMOCY?' : 'ПОТРІБНА КОНСУЛЬТАЦІЯ?'}
+              </p>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                {locale === 'pl'
+                  ? 'Masz pytania dotyczące swojej sprawy w Polsce lub w Ukrainie? Umów konsultację w Katowicach lub online.'
+                  : 'Маєте питання щодо вашої ситуації в Польщі чи Україні? Запишіться на особисту або онлайн-консультацію.'}
+              </p>
+              <a
+                href="#contact"
+                class="w-full h-11 inline-flex items-center justify-center gap-2 px-5 rounded-full btn-luminous text-xs font-bold"
+              >
+                <span>{t.hero.primaryCta}</span>
+                <Icon name="arrow-right" class="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </aside>
+        )}
       </div>
-    </section>
-  </div>
+
+      <!-- Related Articles Section -->
+      {relatedPosts.length > 0 && (
+        <div class="mt-10 section-shell section-shell-cool p-6 sm:p-9">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-metallic tracking-[-0.03em]">
+              {locale === 'pl' ? 'Przeczytaj również' : 'Читайте також'}
+            </h2>
+            <a
+              href={blogBasePath}
+              class="h-10 inline-flex items-center gap-2 px-4 rounded-full btn-glass text-xs font-semibold"
+            >
+              <span>{t.sections.allPosts}</span>
+              <Icon name="arrow-right" class="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {relatedPosts.map((rel) => (
+              <a
+                href={`${blogBasePath}/${rel.slug}`}
+                class="group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <BlogCover
+                    category={rel.category}
+                    coverImageUrl={rel.coverImageUrl}
+                    coverAspectRatio={rel.coverAspectRatio}
+                    alt={rel.coverImageAlt || rel.title}
+                    locale={locale}
+                  />
+                  <div class="px-2 pt-4">
+                    <div class="flex items-center justify-between text-xs mb-2.5">
+                      <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full">
+                        {t.categories[rel.category as keyof typeof t.categories] ||
+                          rel.category}
+                      </span>
+                      <span class="font-mono-tech text-[11px] text-slate-400">
+                        {rel.readingTime} {t.sections.minRead}
+                      </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-gold-300 leading-snug transition-colors">
+                      {rel.title}
+                    </h3>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <script>
+    // 1. Reading progress bar
+    const progressBar = document.getElementById('reading-progress-bar');
+    const articleEl = document.getElementById('blog-article-body');
+
+    const updateProgress = () => {
+      if (!progressBar || !articleEl) return;
+      const rect = articleEl.getBoundingClientRect();
+      const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.55, 1);
+      const scrolled = Math.min(Math.max(-rect.top + 120, 0), total);
+      const pct = Math.round((scrolled / total) * 100);
+      progressBar.style.width = `${pct}%`;
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // 2. Copy link button & inline requisites copy buttons
+    const copyBtn = document.getElementById('copy-article-link-btn');
+    const copyText = document.getElementById('copy-article-link-text');
+    copyBtn?.addEventListener('click', async () => {
+      const url = copyBtn.getAttribute('data-url') || window.location.href;
+      const defaultLabel = copyBtn.getAttribute('data-label-default') || 'Copy';
+      const copiedLabel = copyBtn.getAttribute('data-label-copied') || 'Copied';
+      try {
+        await navigator.clipboard.writeText(url);
+        if (copyText) copyText.textContent = copiedLabel;
+        setTimeout(() => {
+          if (copyText) copyText.textContent = defaultLabel;
+        }, 2200);
+      } catch {
+        // Fallback ignored
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-val]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const val = btn.getAttribute('data-copy-val') || '';
+        const prev = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(val);
+          btn.textContent = '✓';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1800);
+        } catch {
+          // Fallback ignored
+        }
+      });
+    });
+
+    // 3. Active Table of Contents Scroll-Spy
+    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (tocLinks.length > 0) {
+      const setActiveToc = (id: string) => {
+        tocLinks.forEach((link) => {
+          const active = link.dataset.tocLink === id;
+          link.classList.toggle('!border-gold-400', active);
+          link.classList.toggle('!text-gold-300', active);
+          link.classList.toggle('bg-gold-400/10', active);
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setActiveToc(entry.target.id);
+              break;
+            }
+          }
+        },
+        { rootMargin: '-100px 0px -68% 0px', threshold: 0 }
+      );
+
+      tocLinks.forEach((link) => {
+        const id = link.dataset.tocLink;
+        const target = id ? document.getElementById(id) : null;
+        if (target) observer.observe(target);
+      });
+    }
+  </script>
 
   <ContactSection locale={locale} settings={settings} />
 </BaseLayout>

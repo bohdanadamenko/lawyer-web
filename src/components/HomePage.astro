@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
+import BlogCover from './BlogCover.astro';
 import ContactSection from './ContactSection.astro';
 import { ui, localizedPath, type Locale } from '../i18n/ui';
 import { getSiteSettings, getServices, getPosts, getFaq } from '../lib/content';
@@ -35,96 +36,55 @@ const bentoSpans = [
 ---
 
 <BaseLayout locale={locale} faqSchema={faqItems}>
-  <!-- CONTINUOUS SPATIAL CANVAS WRAPPER -->
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[540px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.22),rgba(56,189,248,0.08)_45%,transparent_72%)]"></div>
-      <div class="ambient-orb absolute top-28 -left-32 w-[520px] h-[520px] rounded-full bg-blue-500/14 blur-[140px]"></div>
-      <div class="ambient-orb absolute top-56 -right-24 w-[500px] h-[500px] rounded-full bg-amber-300/10 blur-[150px] [animation-delay:-6s]"></div>
-      <div class="ambient-orb absolute top-[1150px] left-1/3 w-[640px] h-[520px] rounded-full bg-sky-400/12 blur-[160px] [animation-delay:-10s]"></div>
-      <div class="ambient-orb absolute top-[2100px] right-10 w-[540px] h-[540px] rounded-full bg-indigo-400/12 blur-[160px] [animation-delay:-4s]"></div>
-      <div class="absolute inset-0 spatial-grid-bg [mask-image:radial-gradient(ellipse_80%_45%_at_50%_14%,#000_40%,transparent_95%)]"></div>
-    </div>
-
     <!-- ======================================================================
-         HERO — EQUAL-HEIGHT ALIGNED 7 + 5 GRID
+         HERO — EQUAL-HEIGHT ALIGNED 7 + 5 GRID (MOBILE: COPY -> CONTACT -> CARDS)
          ====================================================================== -->
-    <section class="relative pt-30 sm:pt-34 lg:pt-38 pb-18 lg:pb-24">
+    <section class="relative pt-28 sm:pt-32 lg:pt-36 pb-10 lg:pb-14">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-stretch">
-          <!-- Left Display Column (flex-col justify-between aligns bottom metric cards flush with right console bottom!) -->
-          <div class="lg:col-span-7 flex flex-col justify-between gap-8">
-            <div class="space-y-6 pt-1">
-              <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-pill-dark text-xs font-medium text-slate-200">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                </span>
-                <span class="tracking-wide">{t.hero.eyebrow}</span>
-              </div>
-
-              <h1 class="text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold leading-[1.06] tracking-[-0.04em] text-metallic">
-                {t.hero.title}
-              </h1>
-
-              <p class="text-base sm:text-lg text-slate-300/90 leading-relaxed max-w-2xl font-normal">
-                {t.hero.subtitle}
-              </p>
-
-              <!-- Uniform 48px Height Pill CTAs -->
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-                <a
-                  href="#contact"
-                  class="group h-13 inline-flex items-center justify-center gap-2.5 px-7 rounded-full btn-luminous font-bold text-sm cursor-pointer"
-                >
-                  <span>{t.hero.primaryCta}</span>
-                  <Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
-                </a>
-                <a
-                  href={servicesBasePath}
-                  class="h-13 inline-flex items-center justify-center gap-2 px-7 rounded-full btn-glass font-semibold text-sm cursor-pointer"
-                >
-                  <span>{t.hero.secondaryCta}</span>
-                </a>
-              </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[1fr_auto] gap-6 lg:gap-8 items-stretch">
+          <!-- 1. Hero Display Copy & CTAs (Top-Left 7 cols on Desktop, 1st on Mobile) -->
+          <div class="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-6 pt-1 self-start">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-pill-dark text-xs font-medium text-slate-200">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+              </span>
+              <span class="tracking-wide">{t.hero.eyebrow}</span>
             </div>
 
-            <!-- 3 Full-Width Equal-Height Metric Capsules (flush left & right across col-span-7, bottom-aligned with Console!) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-              <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
-                <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
-                  {t.hero.trust1Value}
-                </p>
-                <p class="text-xs text-slate-300/80 mt-2 font-medium">
-                  {t.hero.trust1Label}
-                </p>
-              </div>
-              <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
-                <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
-                  {t.hero.trust2Value}
-                </p>
-                <p class="text-xs text-slate-300/80 mt-2 font-medium">
-                  {t.hero.trust2Label}
-                </p>
-              </div>
-              <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
-                <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
-                  {t.hero.trust3Value}
-                </p>
-                <p class="text-xs text-slate-300/80 mt-2 font-medium">
-                  {t.hero.trust3Label}
-                </p>
-              </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold leading-[1.06] tracking-[-0.04em] text-metallic">
+              {t.hero.title}
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300/90 leading-relaxed max-w-2xl font-normal">
+              {t.hero.subtitle}
+            </p>
+
+            <!-- Uniform 48px Height Pill CTAs -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+              <a
+                href="#contact"
+                class="group h-13 inline-flex items-center justify-center gap-2.5 px-7 rounded-full btn-luminous font-bold text-sm cursor-pointer"
+              >
+                <span>{t.hero.primaryCta}</span>
+                <Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
+              </a>
+              <a
+                href={servicesBasePath}
+                class="h-13 inline-flex items-center justify-center gap-2 px-7 rounded-full btn-glass font-semibold text-sm cursor-pointer"
+              >
+                <span>{t.hero.secondaryCta}</span>
+              </a>
             </div>
           </div>
 
-          <!-- Right Spatial Glass Attorney Console (5 cols, h-full) -->
-          <div class="lg:col-span-5 relative">
+          <!-- 2. Right Spatial Glass Attorney Console (Right 5 cols spanning 2 rows on Desktop, 2nd on Mobile BEFORE metric cards) -->
+          <div class="order-2 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 relative">
             <div class="bento-glass rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between gap-6">
               <div>
                 <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
                   <div>
-                    <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-sky-300/90 font-medium">
+                    <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
                       {locale === 'pl' ? 'KANCELARIA ADWOKACKA // PL-UA' : 'АДВОКАТСЬКА ПРАКТИКА // PL-UA'}
                     </p>
                     <h2 class="text-2xl font-bold text-white mt-1 tracking-[-0.025em]">
@@ -167,7 +127,7 @@ const bentoSpans = [
                   </div>
 
                   <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-                    <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/25 text-gold-400 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-gold-400/15 border border-gold-400/30 text-gold-400 flex items-center justify-center shrink-0">
                       <Icon name="shield" class="w-4 h-4" />
                     </div>
                     <div class="min-w-0">
@@ -235,30 +195,200 @@ const bentoSpans = [
               </div>
             </div>
           </div>
+
+          <!-- 3. 3 Equal-Height Metric Cards (Bottom-Left 7 cols flush with Console bottom on Desktop, 3rd on Mobile AFTER contact info) -->
+          <div class="order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+            <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
+              <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
+                {t.hero.trust1Value}
+              </p>
+              <p class="text-xs text-slate-300/80 mt-2 font-medium">
+                {t.hero.trust1Label}
+              </p>
+            </div>
+            <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
+              <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
+                {t.hero.trust2Value}
+              </p>
+              <p class="text-xs text-slate-300/80 mt-2 font-medium">
+                {t.hero.trust2Label}
+              </p>
+            </div>
+            <div class="bento-glass rounded-3xl p-5 flex flex-col justify-between h-full">
+              <p class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
+                {t.hero.trust3Value}
+              </p>
+              <p class="text-xs text-slate-300/80 mt-2 font-medium">
+                {t.hero.trust3Label}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         PRACTICE AREAS — ALIGNED ASYMMETRIC BENTO GRID (7+5, 5+7, 6+6)
+         ABOUT ATTORNEY & WORKFLOW — UNIFIED MACRO GLASS CARD 01
          ====================================================================== -->
-    <section id="services" class="relative py-20 lg:py-24">
+    <section id="about" class="relative py-4 lg:py-5 scroll-mt-24">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-12">
-          <div class="max-w-2xl">
-            <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-              01 // {t.sections.servicesEyebrow}
-            </p>
-            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
-              {t.sections.servicesTitle}
+        <div class="section-shell section-shell-cool p-6 sm:p-9 lg:p-11">
+          <!-- Section Header -->
+          <div class="reveal-up max-w-4xl mb-8 lg:mb-10">
+            <div class="inline-flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                <Icon name="user-check" class="w-3.5 h-3.5" />
+              </span>
+              <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                {t.sections.aboutEyebrow}
+              </p>
+            </div>
+            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em] text-balance">
+              {t.sections.whyTitle}
             </h2>
-            <p class="mt-3.5 text-slate-300/85 text-base leading-relaxed">
+          </div>
+
+          <!-- Top: About Attorney with Portrait (5 + 7) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <!-- Left: Interactive Framed Glass Portrait + Choreographed Spatial Nameplate (5 cols) -->
+            <div
+              data-portrait-card
+              role="button"
+              tabindex="0"
+              aria-expanded="false"
+              aria-label={lawyerName}
+              class="portrait-showcase reveal-up lg:col-span-5 bento-glass bento-glass-gold rounded-3xl p-2.5 flex flex-col cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-gold-400 focus-visible:outline-offset-2"
+            >
+              <div class="relative w-full h-full min-h-[320px] sm:min-h-[360px] rounded-[1.35rem] overflow-hidden ring-1 ring-white/15">
+                <picture>
+                  <source srcset="/images/oleksandr-krainii.webp" type="image/webp" />
+                  <img
+                    src="/images/oleksandr-krainii.jpg"
+                    alt={lawyerName}
+                    width="900"
+                    height="599"
+                    loading="lazy"
+                    decoding="async"
+                    class="portrait-photo w-full h-full object-cover object-[60%_18%]"
+                  />
+                </picture>
+
+                <!-- Subtle corner badge hinting interactivity when nameplate is hidden -->
+                <div
+                  aria-hidden="true"
+                  class="portrait-hint pointer-events-none absolute bottom-3 right-3 w-9 h-9 rounded-xl bg-[#0D182E]/72 backdrop-blur-md border border-gold-400/35 text-gold-400 flex items-center justify-center shadow-lg"
+                >
+                  <Icon name="scale" class="w-4 h-4" />
+                </div>
+
+                <!-- Warm champagne-gold & deep navy bottom aura glow (appears on hover / tap) -->
+                <div
+                  class="portrait-vignette pointer-events-none absolute inset-x-0 bottom-0 h-40"
+                  aria-hidden="true"
+                ></div>
+
+                <!-- Pop-up Spatial Liquid Glass Nameplate with specular shimmer & staggered text -->
+                <div class="portrait-plate pointer-events-none absolute bottom-3 left-3 right-3 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div class="relative z-10 min-w-0">
+                    <p class="portrait-plate-title text-base sm:text-lg font-extrabold text-white leading-tight tracking-[-0.02em]">
+                      {lawyerName}
+                    </p>
+                    <p class="portrait-plate-sub text-xs text-slate-200/95 font-medium leading-snug mt-1">
+                      {locale === 'pl'
+                        ? 'Adwokat z wieloletnim praktycznym doświadczeniem w ochronie interesów klientów w 🇺🇦🇵🇱'
+                        : 'Адвокат із багаторічним практичним досвідом захисту інтересів клієнтів в 🇺🇦🇵🇱'}
+                    </p>
+                  </div>
+                  <div class="portrait-plate-icon relative z-10 w-9 h-9 rounded-xl bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                    <Icon name="scale" class="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Principle Quote & Practice Description (7 cols) -->
+            <div class="reveal-up lg:col-span-7 bento-glass rounded-3xl p-7 sm:p-8 lg:p-10 flex flex-col justify-center gap-5">
+              <blockquote class="text-base sm:text-lg lg:text-[19px] text-white font-semibold border-l-2 border-gold-400 pl-4.5 py-0.5 leading-relaxed">
+                «{t.sections.aboutLead}»
+              </blockquote>
+
+              <p class="text-sm sm:text-[15.5px] text-slate-300/90 leading-relaxed">
+                {t.sections.aboutBody}
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom: Integrated 4-Step Workflow -->
+          <div class="mt-10 pt-10 border-t border-white/10">
+            <div class="reveal-up max-w-4xl mb-8 lg:mb-10">
+              <div class="inline-flex items-center gap-2.5 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                  <Icon name="list-checks" class="w-3.5 h-3.5" />
+                </span>
+                <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                  {t.sections.processEyebrow}
+                </p>
+              </div>
+              <h3 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em] text-balance">
+                {t.sections.processTitle}
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+              {t.sections.processSteps.map((s) => (
+                <div class="reveal-up bento-glass rounded-2xl p-6 h-full flex flex-col">
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="font-mono-tech text-xs font-semibold text-gold-400 uppercase tracking-widest">
+                      {locale === 'pl' ? 'Krok' : 'Крок'} {s.step}
+                    </span>
+                    <span class="h-px flex-1 ml-3 bg-gradient-to-r from-white/20 to-transparent"></span>
+                  </div>
+                  <h4 class="text-base sm:text-lg font-bold text-white tracking-[-0.02em] mb-2">
+                    {s.title}
+                  </h4>
+                  <p class="text-xs sm:text-sm text-slate-300/85 leading-relaxed">
+                    {s.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PRACTICE AREAS — MACRO GLASS CARD 02
+         ====================================================================== -->
+    <section id="services" class="relative py-4 lg:py-5 scroll-mt-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-shell section-shell-warm p-6 sm:p-9 lg:p-11">
+        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-10">
+          <div class="max-w-3xl lg:max-w-[50rem]">
+            <div class="inline-flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                <Icon name="scale" class="w-3.5 h-3.5" />
+              </span>
+              <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                {t.sections.servicesEyebrow}
+              </p>
+            </div>
+            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance">
+              {t.sections.servicesTitle.split(/(🇵🇱|🇺🇦)/g).map((part) =>
+                part === '🇵🇱' || part === '🇺🇦' ? (
+                  <span class="inline-block tracking-normal">{part}</span>
+                ) : (
+                  <span class="text-metallic">{part}</span>
+                )
+              )}
+            </h2>
+            <p class="mt-3 max-w-2xl text-slate-300/85 text-base leading-relaxed">
               {t.sections.servicesSubtitle}
             </p>
           </div>
           <a
             href={servicesBasePath}
-            class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto"
+            class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass hover:border-gold-400/50 hover:text-gold-300 text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto"
           >
             <span>{t.sections.allServices}</span>
             <Icon name="arrow-right" class="w-4 h-4" />
@@ -272,32 +402,32 @@ const bentoSpans = [
               <a
                 href={`${servicesBasePath}/${service.slug}`}
                 class:list={[
-                  'reveal-up group bento-glass rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer',
+                  'reveal-up group bento-glass bento-glass-gold rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer',
                   spanClass,
                 ]}
               >
                 <div>
                   <div class="flex items-center justify-between gap-3 mb-6">
                     <div class="flex items-center gap-3">
-                      <div class="w-11 h-11 rounded-2xl bg-white/[0.07] border border-white/15 text-sky-300 group-hover:bg-white group-hover:text-slate-950 flex items-center justify-center transition-colors duration-200">
+                      <div class="w-11 h-11 rounded-2xl bg-gold-400/12 border border-gold-400/25 text-gold-400 group-hover:bg-gold-400/22 group-hover:border-gold-400/50 group-hover:text-gold-300 flex items-center justify-center transition-colors duration-200">
                         <Icon name={service.icon} class="w-5 h-5" />
                       </div>
-                      <span class="font-mono-tech text-xs text-slate-400">
+                      <span class="font-mono-tech text-xs text-slate-400 group-hover:text-gold-300 transition-colors duration-200">
                         0{idx + 1}
                       </span>
                     </div>
 
                     <div class="flex items-center gap-2">
-                      <span class="text-[11px] font-medium px-3 py-1 rounded-full glass-pill-dark text-slate-200">
+                      <span class="text-[11px] font-medium px-3 py-1 rounded-full glass-pill-dark text-slate-200 group-hover:border-gold-400/35">
                         {t.categories[service.category as keyof typeof t.categories]}
                       </span>
-                      <span class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/12 text-slate-300 group-hover:bg-white group-hover:text-slate-950 flex items-center justify-center transition-colors duration-200 shrink-0">
+                      <span class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/12 text-slate-300 group-hover:bg-gold-400/20 group-hover:border-gold-400/50 group-hover:text-gold-300 flex items-center justify-center transition-colors duration-200 shrink-0">
                         <Icon name="arrow-right" class="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
                       </span>
                     </div>
                   </div>
 
-                  <h3 class="text-xl sm:text-2xl font-bold text-white tracking-[-0.025em] leading-snug mb-3">
+                  <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-gold-300 tracking-[-0.025em] leading-snug mb-3 transition-colors duration-200">
                     {service.title}
                   </h3>
 
@@ -308,10 +438,10 @@ const bentoSpans = [
 
                 <!-- Uniform 2-item aligned footer across every row so divider lines match horizontally -->
                 {service.highlights && service.highlights.length > 0 && (
-                  <div class="mt-auto pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="mt-auto pt-5 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {service.highlights.slice(0, 2).map((point) => (
                       <div class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
-                        <span class="w-4 h-4 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="w-4 h-4 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
                           <Icon name="check" class="w-2.5 h-2.5" />
                         </span>
                         <span class="line-clamp-2">{point}</span>
@@ -323,135 +453,33 @@ const bentoSpans = [
             );
           })}
         </div>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         ABOUT & TRUST STANDARDS — EQUAL-HEIGHT 5 + 7 BENTO
+         BLOG & INSIGHTS — MACRO GLASS CARD 03
          ====================================================================== -->
-    <section id="about" class="relative py-20 lg:py-24">
+    <section class="relative py-4 lg:py-5">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="reveal-up max-w-2xl mb-10 lg:mb-12">
-          <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-            02 // {t.sections.whyEyebrow}
-          </p>
-          <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
-            {t.sections.whyTitle}
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- Left Bio Bento (5 cols, h-full) -->
-          <div class="reveal-up lg:col-span-5 bento-glass rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between gap-8">
-            <div class="space-y-5">
-              <span class="inline-flex items-center px-3 py-1 rounded-full glass-pill-dark text-xs font-medium text-gold-400">
-                {t.sections.aboutEyebrow}
+        <div class="section-shell section-shell-cool p-6 sm:p-9 lg:p-11">
+        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-10">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                <Icon name="book-open" class="w-3.5 h-3.5" />
               </span>
-              <h3 class="text-2xl sm:text-[1.7rem] font-bold text-white leading-[1.18] tracking-[-0.025em]">
-                {t.sections.aboutTitle}
-              </h3>
-              <p class="text-sm sm:text-base text-slate-200 border-l-2 border-gold-400/80 pl-4 py-0.5 leading-relaxed">
-                «{t.sections.aboutLead}»
-              </p>
-              <p class="text-sm text-slate-300/85 leading-relaxed">
-                {t.sections.aboutBody}
+              <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                {t.sections.blogEyebrow}
               </p>
             </div>
-
-            <div class="rounded-2xl bg-white/[0.045] border border-white/10 p-4 flex items-center justify-between gap-4">
-              <div>
-                <p class="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                  {locale === 'pl' ? 'GEOGRAFIA OBSŁUGI' : 'ГЕОГРАФІЯ РОБОТИ'}
-                </p>
-                <p class="text-sm sm:text-base font-bold text-white mt-1">
-                  {locale === 'pl'
-                    ? 'Katowice stacjonarnie • Cała Polska online'
-                    : 'Катовіце особисто • Вся Польща онлайн'}
-                </p>
-              </div>
-              <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0">
-                <Icon name="map-pin" class="w-5 h-5" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Right 2x2 Equal-Row Pillars Bento (7 cols, auto-rows-fr matches left card height!) -->
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-6">
-            {t.sections.whyItems.map((item, idx) => (
-              <div class="reveal-up bento-glass rounded-3xl p-7 h-full flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between mb-5">
-                    <span class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-white/[0.07] border border-white/14 text-sky-300">
-                      0{idx + 1}
-                    </span>
-                    <span class="h-1.5 w-1.5 rounded-full bg-gold-400/80"></span>
-                  </div>
-                  <h3 class="text-lg font-bold text-white tracking-[-0.02em] mb-2.5">
-                    {item.title}
-                  </h3>
-                  <p class="text-sm text-slate-300/85 leading-relaxed">
-                    {item.text}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         WORKFLOW — 4 EQUAL-HEIGHT CARDS
-         ====================================================================== -->
-    <section class="relative py-20 lg:py-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="reveal-up max-w-2xl mb-10 lg:mb-12">
-          <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-            03 // {t.sections.processEyebrow}
-          </p>
-          <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
-            {t.sections.processTitle}
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          {t.sections.processSteps.map((s) => (
-            <div class="reveal-up bento-glass rounded-3xl p-7 h-full flex flex-col">
-              <div class="flex items-center justify-between mb-5">
-                <span class="font-mono-tech text-xs font-semibold text-gold-400 tracking-widest">
-                  STEP {s.step}
-                </span>
-                <span class="h-px flex-1 ml-3 bg-gradient-to-r from-white/20 to-transparent"></span>
-              </div>
-              <h3 class="text-lg font-bold text-white tracking-[-0.02em] mb-2.5">
-                {s.title}
-              </h3>
-              <p class="text-sm text-slate-300/85 leading-relaxed">
-                {s.text}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         BLOG & INSIGHTS — 3 EQUAL-HEIGHT ALIGNED CARDS
-         ====================================================================== -->
-    <section class="relative py-20 lg:py-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 lg:mb-12">
-          <div class="max-w-2xl">
-            <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 mb-3">
-              04 // {t.sections.blogEyebrow}
-            </p>
-            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
+            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em] text-balance">
               {t.sections.blogTitle}
             </h2>
           </div>
           <a
             href={blogBasePath}
-            class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto"
+            class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass hover:border-gold-400/50 hover:text-gold-300 text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto"
           >
             <span>{t.sections.allPosts}</span>
             <Icon name="arrow-right" class="w-4 h-4" />
@@ -462,30 +490,40 @@ const bentoSpans = [
           {posts.slice(0, 3).map((post) => (
             <a
               href={`${blogBasePath}/${post.slug}`}
-              class="reveal-up group bento-glass rounded-3xl p-7 h-full flex flex-col justify-between cursor-pointer"
+              class="reveal-up group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 h-full flex flex-col justify-between cursor-pointer"
             >
               <div>
-                <div class="flex items-center justify-between gap-2 text-xs mb-5">
-                  <span class="font-medium text-sky-300 glass-pill-dark px-3 py-1 rounded-full">
-                    {t.categories[post.category as keyof typeof t.categories]}
-                  </span>
-                  <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
-                    {post.readingTime} {t.sections.minRead}
-                  </span>
+                <BlogCover
+                  category={post.category}
+                  coverImageUrl={post.coverImageUrl}
+                  coverAspectRatio={post.coverAspectRatio}
+                  alt={post.coverImageAlt || post.title}
+                  locale={locale}
+                />
+
+                <div class="px-2 pt-5">
+                  <div class="flex items-center justify-between gap-2 text-xs mb-3.5">
+                    <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full group-hover:border-gold-400/35">
+                      {t.categories[post.category as keyof typeof t.categories] || post.category}
+                    </span>
+                    <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
+                      {post.readingTime} {t.sections.minRead}
+                    </span>
+                  </div>
+                  <h3 class="text-lg sm:text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-2.5 group-hover:text-gold-300 transition-colors duration-200">
+                    {post.title}
+                  </h3>
+                  <p class="text-sm text-slate-300/85 leading-relaxed line-clamp-3">
+                    {post.excerpt}
+                  </p>
                 </div>
-                <h3 class="text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-3 group-hover:text-sky-200 transition-colors">
-                  {post.title}
-                </h3>
-                <p class="text-sm text-slate-300/85 leading-relaxed line-clamp-3">
-                  {post.excerpt}
-                </p>
               </div>
 
-              <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+              <div class="px-2 mt-5 pt-4 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 flex items-center justify-between text-xs">
                 <time datetime={post.publishedDate} class="font-mono-tech text-slate-400">
                   {post.publishedDate}
                 </time>
-                <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-sky-300 transition-colors">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-gold-300 transition-colors duration-200">
                   <span>{t.sections.readMore}</span>
                   <Icon name="arrow-right" class="w-3.5 h-3.5 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
                 </span>
@@ -493,62 +531,187 @@ const bentoSpans = [
             </a>
           ))}
         </div>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         FAQ — ALIGNED TO GLOBAL MAX-W-7XL 12-COLUMN GRID (5 + 7)
+         FAQ — COMPACT 2-COLUMN ANIMATED BENTO MATRIX (5 Q&As + 1 CTA TILE)
          ====================================================================== -->
     {faqItems.length > 0 && (
-      <section id="faq" class="relative py-20 lg:py-24">
+      <section id="faq" class="relative py-4 lg:py-5 scroll-mt-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="reveal-up lg:col-span-5 space-y-5">
-              <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400">
-                05 // {t.sections.faqEyebrow}
-              </p>
-              <h2 class="text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em]">
-                {t.sections.faqTitle}
-              </h2>
-              <p class="text-sm sm:text-base text-slate-300/85 leading-relaxed">
-                {locale === 'pl'
-                  ? 'Nie znalazłeś odpowiedzi na swoje pytanie? Opisz krótko swoją sytuację w formularzu poniżej lub napisz bezpośrednio na komunikatorze.'
-                  : 'Не знайшли відповіді на своє запитання? Опишіть коротко вашу ситуацію у формі нижче або напишіть напряму у месенджер.'}
-              </p>
-              <div class="pt-1">
-                <a
-                  href="#contact"
-                  class="group h-12 inline-flex items-center justify-center gap-2 px-6 rounded-full btn-glass text-sm font-semibold"
-                >
-                  <span>{t.hero.primaryCta}</span>
-                  <Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
-                </a>
+          <div class="section-shell p-6 sm:p-8 lg:p-10">
+            <!-- Compact Single-Row Header -->
+            <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 lg:mb-7">
+              <div>
+                <div class="inline-flex items-center gap-2.5 mb-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                    <Icon name="help-circle" class="w-3.5 h-3.5" />
+                  </span>
+                  <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                    {t.sections.faqEyebrow}
+                  </p>
+                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-[2.2rem] font-extrabold text-metallic leading-[1.12] tracking-[-0.03em]">
+                  {t.sections.faqTitle}
+                </h2>
               </div>
+              <p class="font-mono-tech text-[11px] text-slate-400 uppercase tracking-wider shrink-0">
+                {locale === 'pl'
+                  ? 'Kliknij pytanie, aby rozwinąć odpowiedź'
+                  : 'Натисніть на запитання, щоб розгорнути'}
+              </p>
             </div>
 
-            <div class="lg:col-span-7 space-y-3.5">
+            <!-- Symmetrical 2-Column Compact Bento Matrix -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start" id="faq-bento-grid">
               {faqItems.map((faq, index) => (
-                <details
-                  class="reveal-up group bento-glass rounded-3xl overflow-hidden"
-                  open={index === 0}
+                <div
+                  class="faq-bento-card reveal-up bento-glass rounded-2xl transition-colors duration-200"
+                  data-faq-card
                 >
-                  <summary class="list-none flex items-center justify-between gap-4 px-6 py-5 font-semibold text-white text-base cursor-pointer select-none">
-                    <span>{faq.question}</span>
-                    <span class="w-8 h-8 rounded-full bg-white/[0.06] border border-white/12 text-slate-300 flex items-center justify-center shrink-0 group-open:rotate-180 group-open:bg-white group-open:text-slate-950 transition-all duration-200">
-                      <Icon name="chevron-down" class="w-4 h-4" />
+                  <button
+                    type="button"
+                    aria-expanded="false"
+                    class="faq-bento-trigger w-full min-h-[76px] flex items-center justify-between gap-3.5 px-4.5 py-3.5 text-left cursor-pointer group"
+                  >
+                    <div class="flex items-center gap-3.5 min-w-0">
+                      <span
+                        data-faq-badge
+                        class="font-mono-tech text-[11px] font-bold w-8 h-8 rounded-xl bg-white/[0.06] border border-white/14 text-gold-400 flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:border-gold-400/45"
+                      >
+                        0{index + 1}
+                      </span>
+                      <span class="font-semibold text-white group-hover:text-gold-300 text-sm sm:text-[15px] leading-snug transition-colors duration-200">
+                        {faq.question}
+                      </span>
+                    </div>
+
+                    <span
+                      data-faq-icon
+                      class="w-7 h-7 rounded-full bg-white/[0.06] border border-white/12 text-slate-300 group-hover:border-gold-400/45 group-hover:text-gold-300 flex items-center justify-center shrink-0 transition-all duration-300"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
                     </span>
-                  </summary>
-                  <div class="px-6 pb-5 pt-2 text-sm sm:text-[15px] text-slate-300 leading-relaxed border-t border-white/10">
-                    {faq.answer}
+                  </button>
+
+                  <div
+                    data-faq-body
+                    class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  >
+                    <div class="overflow-hidden">
+                      <div class="px-4.5 pb-4.5 pt-1 pl-16 pr-5">
+                        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed border-l-2 border-gold-400/70 pl-3.5">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </details>
+                </div>
               ))}
+
+              <!-- 6th Symmetrical Bento Tile: Direct Custom Question CTA -->
+              <a
+                href="#contact"
+                class="reveal-up group bento-glass bento-glass-gold rounded-2xl min-h-[76px] px-4.5 py-3.5 flex items-center justify-between gap-3.5 cursor-pointer border-gold-400/25 bg-[linear-gradient(135deg,rgba(240,206,126,0.08)_0%,rgba(255,255,255,0.03)_100%)]"
+              >
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="w-8 h-8 rounded-xl bg-gold-400/15 border border-gold-400/30 text-gold-400 group-hover:bg-gold-400/25 group-hover:border-gold-400/55 flex items-center justify-center shrink-0 transition-colors duration-200">
+                    <Icon name="telegram" class="w-4 h-4" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-gold-300 text-sm sm:text-[15px] leading-snug">
+                      {locale === 'pl'
+                        ? 'Masz inne pytanie prawne?'
+                        : 'Маєте індивідуальне запитання?'}
+                    </p>
+                    <p class="text-xs text-slate-300/80 truncate mt-0.5">
+                      {locale === 'pl'
+                        ? 'Opisz sytuację — odpowiem osobiście'
+                        : 'Опишіть ситуацію — відповім особисто'}
+                    </p>
+                  </div>
+                </div>
+
+                <span class="w-7 h-7 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-400 group-hover:bg-gold-400/25 group-hover:border-gold-400/55 flex items-center justify-center shrink-0 transition-colors duration-200">
+                  <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                </span>
+              </a>
             </div>
           </div>
         </div>
       </section>
     )}
-  </div>
+
+    <script>
+      const faqCards = document.querySelectorAll<HTMLElement>('[data-faq-card]');
+
+      const setCardState = (card: HTMLElement, open: boolean) => {
+        const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
+        const body = card.querySelector<HTMLElement>('[data-faq-body]');
+        const badge = card.querySelector<HTMLElement>('[data-faq-badge]');
+        const icon = card.querySelector<HTMLElement>('[data-faq-icon]');
+        if (!btn || !body || !badge || !icon) return;
+
+        btn.setAttribute('aria-expanded', String(open));
+        if (open) {
+          card.classList.add('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
+          body.classList.remove('grid-rows-[0fr]', 'opacity-0');
+          body.classList.add('grid-rows-[1fr]', 'opacity-100');
+          badge.classList.add('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          icon.classList.add('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+        } else {
+          card.classList.remove('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
+          body.classList.add('grid-rows-[0fr]', 'opacity-0');
+          body.classList.remove('grid-rows-[1fr]', 'opacity-100');
+          badge.classList.remove('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          icon.classList.remove('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+        }
+      };
+
+      faqCards.forEach((card) => {
+        const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
+        btn?.addEventListener('click', () => {
+          const isOpen = btn.getAttribute('aria-expanded') === 'true';
+          faqCards.forEach((other) => {
+            if (other !== card) setCardState(other, false);
+          });
+          setCardState(card, !isOpen);
+        });
+      });
+
+      const portraitCard = document.querySelector<HTMLElement>('[data-portrait-card]');
+      if (portraitCard) {
+        const setPortraitOpen = (open: boolean) => {
+          portraitCard.classList.toggle('is-open', open);
+          portraitCard.setAttribute('aria-expanded', String(open));
+        };
+
+        portraitCard.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = portraitCard.classList.contains('is-open');
+          setPortraitOpen(!isOpen);
+        });
+
+        portraitCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const isOpen = portraitCard.classList.contains('is-open');
+            setPortraitOpen(!isOpen);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!portraitCard.contains(e.target as Node) && portraitCard.classList.contains('is-open')) {
+            setPortraitOpen(false);
+          }
+        });
+      }
+    </script>
 
   <!-- CONTACT & LEAD FORM -->
   <ContactSection locale={locale} settings={settings} />

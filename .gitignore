@@ -20,3 +20,9 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+
+# local AI agent skills, design drafts & Python cache
+.agents/
+design-system/
+__pycache__/
+*.py[cod]
