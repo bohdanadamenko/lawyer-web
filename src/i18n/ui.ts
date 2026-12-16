@@ -82,7 +82,7 @@ export const ui = {
         },
         {
           title: 'Офіс у центрі Катовіце та зв’язок у месенджерах',
-          text: 'Можливість особистої зустрічі за адресою ul. Przemysłowa 10/406 або швидкої онлайн-консультації через Telegram, WhatsApp чи Viber.',
+          text: 'Можливість особистої зустрічі за адресою ul. Wodzisławska 173, 44-218 Rybnik або швидкої онлайн-консультації через Telegram, WhatsApp чи Viber.',
         },
       ],
       processEyebrow: 'Як ми працюємо',
@@ -230,7 +230,7 @@ export const ui = {
         },
         {
           title: 'Biuro w Katowicach i szybki kontakt',
-          text: 'Możliwość osobistego spotkania przy ul. Przemysłowej 10/406 w Katowicach lub konsultacji online przez Telegram, WhatsApp oraz Viber.',
+          text: 'Możliwość osobistego spotkania przy ul. Wodzisławska 173, 44-218 Rybnik lub konsultacji online przez Telegram, WhatsApp oraz Viber.',
         },
       ],
       processEyebrow: 'Etapy współpracy',

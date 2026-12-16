@@ -209,6 +209,7 @@ const hasToc = post.toc && post.toc.length > 0;
                 rel="noopener noreferrer"
                 class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#1877F2] hover:border-[#60A5FA] text-white text-xs font-semibold"
               >
+                <Icon name="facebook" class="w-3.5 h-3.5" />
                 <span>Facebook</span>
               </a>
               <button
@@ -219,6 +220,7 @@ const hasToc = post.toc && post.toc.length > 0;
                 data-label-copied={locale === 'pl' ? 'Skopiowano ✓' : 'Скопійовано ✓'}
                 class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:border-gold-400/50 hover:text-gold-300 text-white text-xs font-semibold cursor-pointer"
               >
+                <Icon name="copy" class="w-3.5 h-3.5" />
                 <span id="copy-article-link-text">
                   {locale === 'pl' ? 'Kopiuj link' : 'Копіювати'}
                 </span>
