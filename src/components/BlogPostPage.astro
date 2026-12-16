@@ -189,28 +189,31 @@ const hasToc = post.toc && post.toc.length > 0;
                 href={telegramShare}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#229ED9] hover:border-[#38BDF8] text-white text-xs font-semibold"
+                aria-label="Telegram"
+                title="Telegram"
+                class="w-10 h-10 inline-flex items-center justify-center rounded-xl glass-pill-dark hover:bg-[#229ED9] hover:border-[#38BDF8] text-white"
               >
-                <Icon name="telegram" class="w-3.5 h-3.5" />
-                <span>Telegram</span>
+                <Icon name="telegram" class="w-4 h-4" />
               </a>
               <a
                 href={whatsappShare}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#25D366] hover:border-[#4ADE80] text-white text-xs font-semibold"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                class="w-10 h-10 inline-flex items-center justify-center rounded-xl glass-pill-dark hover:bg-[#25D366] hover:border-[#4ADE80] text-white"
               >
-                <Icon name="whatsapp" class="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
+                <Icon name="whatsapp" class="w-4 h-4" />
               </a>
               <a
                 href={facebookShare}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-xl glass-pill-dark hover:bg-[#1877F2] hover:border-[#60A5FA] text-white text-xs font-semibold"
+                aria-label="Facebook"
+                title="Facebook"
+                class="w-10 h-10 inline-flex items-center justify-center rounded-xl glass-pill-dark hover:bg-[#1877F2] hover:border-[#60A5FA] text-white"
               >
-                <Icon name="facebook" class="w-3.5 h-3.5" />
-                <span>Facebook</span>
+                <Icon name="facebook" class="w-4 h-4" />
               </a>
               <button
                 id="copy-article-link-btn"
