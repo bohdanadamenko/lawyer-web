@@ -18,9 +18,19 @@ const aboutAnchor = `${localizedPath(locale, '/')}#about`;
 const faqAnchor = `${localizedPath(locale, '/')}#faq`;
 const contactAnchor = `${localizedPath(locale, '/')}#contact`;
 const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
+const currentPath = Astro.url.pathname;
+const isHome = currentPath === '/' || currentPath === '/pl' || currentPath === '/pl/';
+const isServices = currentPath.startsWith('/posluhy') || currentPath.startsWith('/pl/uslugi');
+const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/blog');
 ---
 
 <header transition:name="site-header" class="fixed top-3.5 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
+  <!-- Instant Top Navigation / Language Switch Progress Bar -->
+  <div
+    id="nav-progress-bar"
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 h-[2.5px] w-0 z-[70] bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 shadow-[0_0_12px_rgba(240,206,126,0.85)] opacity-0 transition-[width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+  ></div>
   <div class="max-w-7xl mx-auto pointer-events-auto">
     <!-- Floating VisionOS Full-Pill Glass Capsule -->
     <div class="glass-nav rounded-full pl-2.5 pr-2.5 sm:pl-3.5 sm:pr-3.5 h-15 sm:h-16 flex items-center justify-between gap-3">
@@ -46,7 +56,10 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
       <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-slate-300" aria-label="Main">
         <a
           href={localizedPath(locale, '/')}
-          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+          class:list={[
+            'px-3.5 py-1.5 rounded-full transition-colors duration-200',
+            isHome ? 'bg-white/[0.11] text-white' : 'hover:bg-white/[0.08] hover:text-white',
+          ]}
         >
           {t.nav.home}
         </a>
@@ -58,13 +71,19 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
         </a>
         <a
           href={servicesPath}
-          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+          class:list={[
+            'px-3.5 py-1.5 rounded-full transition-colors duration-200',
+            isServices ? 'bg-white/[0.11] text-white' : 'hover:bg-white/[0.08] hover:text-white',
+          ]}
         >
           {t.nav.services}
         </a>
         <a
           href={blogPath}
-          class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
+          class:list={[
+            'px-3.5 py-1.5 rounded-full transition-colors duration-200',
+            isBlog ? 'bg-white/[0.11] text-white' : 'hover:bg-white/[0.08] hover:text-white',
+          ]}
         >
           {t.nav.blog}
         </a>
@@ -93,7 +112,7 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
             href={ukPath}
             hreflang="uk"
             class:list={[
-              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
+              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-all duration-200 active:scale-90',
               locale === 'uk'
                 ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
                 : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
@@ -114,7 +133,7 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
             href={plPath}
             hreflang="pl"
             class:list={[
-              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
+              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-all duration-200 active:scale-90',
               locale === 'pl'
                 ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
                 : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
@@ -206,7 +225,26 @@ const phoneHref = `tel:${settings.phonePoland.replace(/\s+/g, '')}`;
 </header>
 
 <script>
+  document.addEventListener('astro:before-preparation', () => {
+    const bar = document.getElementById('nav-progress-bar');
+    if (bar) {
+      bar.style.opacity = '1';
+      bar.style.width = '72%';
+    }
+  });
+
   document.addEventListener('astro:page-load', () => {
+    const bar = document.getElementById('nav-progress-bar');
+    if (bar && bar.style.opacity === '1') {
+      bar.style.width = '100%';
+      setTimeout(() => {
+        bar.style.opacity = '0';
+        setTimeout(() => {
+          bar.style.width = '0%';
+        }, 200);
+      }, 180);
+    }
+
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
     const iconOpen = document.getElementById('menu-icon-open');

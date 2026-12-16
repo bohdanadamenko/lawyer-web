@@ -116,6 +116,39 @@ const hasToc = post.toc && post.toc.length > 0;
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Left Article Column -->
         <div class:list={[hasToc ? 'lg:col-span-8' : 'lg:col-span-10 lg:col-start-2']}>
+          {hasToc && (
+            <details class="lg:hidden mb-6 bento-glass rounded-2xl group">
+              <summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                    <Icon name="list-checks" class="w-3.5 h-3.5" />
+                  </span>
+                  <span class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
+                    {locale === 'pl' ? 'SPIS TREŚCI' : 'ЗМІСТ СТАТТІ'}
+                  </span>
+                </div>
+                <Icon name="chevron-down" class="w-4 h-4 text-slate-300 transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <nav class="px-4 pb-4 pt-1 border-t border-white/10" aria-label={locale === 'pl' ? 'Spis treści' : 'Зміст статті'}>
+                <ul class="space-y-1 text-sm">
+                  {post.toc.map((item) => (
+                    <li>
+                      <a
+                        href={`#${item.id}`}
+                        class:list={[
+                          'block py-1.5 px-3 rounded-xl text-slate-200/90 hover:text-gold-300 hover:bg-white/[0.05] transition-colors leading-snug',
+                          item.level === 3 ? 'pl-6 text-xs' : 'text-[13.5px] font-medium',
+                        ]}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
+          )}
+
           {post.coverImageUrl && (
             <div class="mb-6 bento-glass rounded-3xl p-2.5">
               {typeof post.coverAspectRatio === 'number' && post.coverAspectRatio < 1.25 ? (

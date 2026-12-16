@@ -46,11 +46,18 @@ const privacyPath =
             </p>
 
             <ul class="space-y-3 text-sm">
-              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-gold-400/30 transition-colors">
                 <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-gold-400 flex items-center justify-center shrink-0">
                   <Icon name="map-pin" class="w-4 h-4" />
                 </div>
-                <span class="text-white font-medium leading-snug">{settings.addressPoland}</span>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.addressPoland)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-white hover:text-gold-300 font-medium leading-snug transition-colors"
+                >
+                  {settings.addressPoland}
+                </a>
               </li>
 
               <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
