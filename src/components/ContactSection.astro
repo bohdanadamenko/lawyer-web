@@ -294,7 +294,8 @@ const privacyPath =
 </section>
 
 <script>
-  const form = document.getElementById('lead-contact-form') as HTMLFormElement | null;
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('lead-contact-form') as HTMLFormElement | null;
   const formTsInput = document.getElementById('lead-form-ts') as HTMLInputElement | null;
   const submitBtn = document.getElementById('lead-submit-btn') as HTMLButtonElement | null;
   const submitText = document.getElementById('lead-submit-text');
@@ -346,4 +347,5 @@ const privacyPath =
       }
     });
   }
+  });
 </script>
