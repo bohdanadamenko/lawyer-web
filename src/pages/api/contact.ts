@@ -41,14 +41,20 @@ export const POST: APIRoute = async ({ request }) => {
     // 1. Cross-origin CSRF / external bot guard in production
     const origin = request.headers.get('origin');
     if (import.meta.env.PROD && origin) {
-      const requestHost = new URL(request.url).host;
+      const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0].trim();
+      const requestHost = forwardedHost || request.headers.get('host') || new URL(request.url).host;
       let originHost = '';
       try {
         originHost = new URL(origin).host;
       } catch {
         originHost = '';
       }
-      if (originHost !== requestHost) {
+      const isAllowed =
+        originHost === requestHost ||
+        originHost === 'krainii.com.ua' ||
+        originHost === 'www.krainii.com.ua' ||
+        originHost.endsWith('.vercel.app');
+      if (!isAllowed) {
         return new Response(
           JSON.stringify({ ok: false, error: 'Forbidden origin' }),
           { status: 403, headers: { 'Content-Type': 'application/json' } }
