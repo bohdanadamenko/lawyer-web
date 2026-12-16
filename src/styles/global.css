@@ -11,6 +11,12 @@
 }
 
 @layer base {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+    overscroll-behavior-x: none;
+  }
+
   html {
     font-family: var(--font-sans);
     color: #F8FAFC;
