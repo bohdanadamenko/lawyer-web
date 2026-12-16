@@ -278,7 +278,9 @@ function renderPortableTextWithToc(
                         ? `<span class="w-10 h-10 rounded-xl bg-gold-400/15 border border-gold-400/35 text-gold-300 flex items-center justify-center text-lg shrink-0">${badge}</span>`
                         : ''
                     }
-                    <h2 class="!m-0 text-xl sm:text-2xl font-extrabold text-white leading-snug tracking-[-0.025em]">${title}</h2>
+                    <h2 class="!m-0 text-xl sm:text-2xl font-extrabold text-white leading-snug tracking-[-0.025em]">${
+                      badge ? `<span class="sr-only">${badge} </span>` : ''
+                    }${title}</h2>
                   </div>`
                 : ''
             }

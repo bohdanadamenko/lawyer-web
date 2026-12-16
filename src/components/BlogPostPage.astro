@@ -380,86 +380,95 @@ const hasToc = post.toc && post.toc.length > 0;
   </section>
 
   <script>
-    // 1. Reading progress bar
-    const progressBar = document.getElementById('reading-progress-bar');
-    const articleEl = document.getElementById('blog-article-body');
+    document.addEventListener('astro:page-load', () => {
+      // 1. Reading progress bar
+      const progressBar = document.getElementById('reading-progress-bar');
+      const articleEl = document.getElementById('blog-article-body');
 
-    const updateProgress = () => {
-      if (!progressBar || !articleEl) return;
-      const rect = articleEl.getBoundingClientRect();
-      const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.55, 1);
-      const scrolled = Math.min(Math.max(-rect.top + 120, 0), total);
-      const pct = Math.round((scrolled / total) * 100);
-      progressBar.style.width = `${pct}%`;
-    };
+      if (progressBar && articleEl) {
+        const updateProgress = () => {
+          const rect = articleEl.getBoundingClientRect();
+          const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.55, 1);
+          const scrolled = Math.min(Math.max(-rect.top + 120, 0), total);
+          const pct = Math.round((scrolled / total) * 100);
+          progressBar.style.width = `${pct}%`;
+        };
 
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
-
-    // 2. Copy link button & inline requisites copy buttons
-    const copyBtn = document.getElementById('copy-article-link-btn');
-    const copyText = document.getElementById('copy-article-link-text');
-    copyBtn?.addEventListener('click', async () => {
-      const url = copyBtn.getAttribute('data-url') || window.location.href;
-      const defaultLabel = copyBtn.getAttribute('data-label-default') || 'Copy';
-      const copiedLabel = copyBtn.getAttribute('data-label-copied') || 'Copied';
-      try {
-        await navigator.clipboard.writeText(url);
-        if (copyText) copyText.textContent = copiedLabel;
-        setTimeout(() => {
-          if (copyText) copyText.textContent = defaultLabel;
-        }, 2200);
-      } catch {
-        // Fallback ignored
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
       }
-    });
 
-    document.querySelectorAll<HTMLButtonElement>('[data-copy-val]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const val = btn.getAttribute('data-copy-val') || '';
-        const prev = btn.textContent;
+      // 2. Copy link button & inline requisites copy buttons
+      const copyBtn = document.getElementById('copy-article-link-btn');
+      const copyText = document.getElementById('copy-article-link-text');
+      copyBtn?.addEventListener('click', async () => {
+        const url = copyBtn.getAttribute('data-url') || window.location.href;
+        const defaultLabel = copyBtn.getAttribute('data-label-default') || 'Copy';
+        const copiedLabel = copyBtn.getAttribute('data-label-copied') || 'Copied';
         try {
-          await navigator.clipboard.writeText(val);
-          btn.textContent = '✓';
+          await navigator.clipboard.writeText(url);
+          if (copyText) copyText.textContent = copiedLabel;
           setTimeout(() => {
-            btn.textContent = prev;
-          }, 1800);
+            if (copyText) copyText.textContent = defaultLabel;
+          }, 2200);
         } catch {
           // Fallback ignored
         }
       });
-    });
 
-    // 3. Active Table of Contents Scroll-Spy
-    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
-    if (tocLinks.length > 0) {
-      const setActiveToc = (id: string) => {
-        tocLinks.forEach((link) => {
-          const active = link.dataset.tocLink === id;
-          link.classList.toggle('!border-gold-400', active);
-          link.classList.toggle('!text-gold-300', active);
-          link.classList.toggle('bg-gold-400/10', active);
-        });
-      };
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setActiveToc(entry.target.id);
-              break;
-            }
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-val]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const val = btn.getAttribute('data-copy-val') || '';
+          const prev = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(val);
+            btn.textContent = '✓';
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1800);
+          } catch {
+            // Fallback ignored
           }
-        },
-        { rootMargin: '-100px 0px -68% 0px', threshold: 0 }
-      );
-
-      tocLinks.forEach((link) => {
-        const id = link.dataset.tocLink;
-        const target = id ? document.getElementById(id) : null;
-        if (target) observer.observe(target);
+        });
       });
-    }
+
+      // 3. Active Table of Contents Scroll-Spy
+      const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+      if (tocLinks.length > 0) {
+        const setActiveToc = (id: string) => {
+          tocLinks.forEach((link) => {
+            const active = link.dataset.tocLink === id;
+            link.classList.toggle('!border-gold-400', active);
+            link.classList.toggle('!text-gold-300', active);
+            link.classList.toggle('bg-gold-400/10', active);
+          });
+        };
+
+        tocLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            if (link.dataset.tocLink) setActiveToc(link.dataset.tocLink);
+          });
+        });
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                setActiveToc(entry.target.id);
+                break;
+              }
+            }
+          },
+          { rootMargin: '-100px 0px -68% 0px', threshold: 0 }
+        );
+
+        tocLinks.forEach((link) => {
+          const id = link.dataset.tocLink;
+          const target = id ? document.getElementById(id) : null;
+          if (target) observer.observe(target);
+        });
+      }
+    });
   </script>
 
   <ContactSection locale={locale} settings={settings} />
