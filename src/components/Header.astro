@@ -182,7 +182,7 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
     </div>
 
     <!-- Floating Glass Mobile Drawer -->
-    <div id="mobile-menu" class="hidden lg:hidden mt-2.5 glass-nav rounded-3xl overflow-hidden">
+    <div id="mobile-menu" class="hidden lg:hidden mt-2.5 rounded-3xl overflow-hidden bg-[#0B1426]/94 backdrop-blur-2xl border border-white/18 shadow-[0_24px_64px_-12px_rgba(3,8,20,0.88),inset_0_1px_0_rgba(255,255,255,0.22)]">
       <div class="px-4 py-5 space-y-1 text-slate-100">
         <a href={localizedPath(locale, '/')} class="mobile-nav-link block py-2.5 px-4 rounded-xl text-sm font-medium hover:bg-white/10">
           {t.nav.home}

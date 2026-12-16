@@ -337,8 +337,8 @@ const hasToc = post.toc && post.toc.length > 0;
               </nav>
             </div>
 
-            <!-- Compact Quick Consultation Sidebar Card -->
-            <div class="bento-glass bento-glass-gold rounded-3xl p-6 space-y-4">
+            <!-- Compact Quick Consultation Sidebar Card (Desktop only) -->
+            <div class="hidden lg:block bento-glass bento-glass-gold rounded-3xl p-6 space-y-4">
               <p class="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold">
                 {locale === 'pl' ? 'POTRZEBUJESZ POMOCY?' : 'ПОТРІБНА КОНСУЛЬТАЦІЯ?'}
               </p>
