@@ -217,6 +217,10 @@ function renderMarkdocWithToc(markdownBody: string): {
   return injectHeadingIdsAndExtractToc(rawHtml);
 }
 
+function estimateReadingTime(html: string): number {
+  const words = stripHtmlTags(html).split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 180));
+}
 function extractYouTubeId(rawUrl: string): string | null {
   if (!rawUrl) return null;
   const m = rawUrl.match(
@@ -1040,6 +1044,10 @@ export async function getPostsWithHtml(locale: Locale): Promise<PostWithHtml[]> 
           );
           return {
             ...meta,
+            readingTime:
+              typeof d.readingTime === 'number' && d.readingTime > 0
+                ? d.readingTime
+                : estimateReadingTime(html),
             html,
             toc,
             sectionCards,
@@ -1089,6 +1097,10 @@ export async function getPostBySlug(
         );
         return {
           ...meta,
+          readingTime:
+            typeof d.readingTime === 'number' && d.readingTime > 0
+              ? d.readingTime
+              : estimateReadingTime(html),
           html,
           toc,
           sectionCards,

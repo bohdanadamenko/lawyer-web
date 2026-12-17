@@ -15,6 +15,7 @@ interface Props {
   title?: string;
   description?: string;
   alternateUrl?: string;
+  ogImage?: string;
   faqSchema?: Array<{ question: string; answer: string }>;
   articleSchema?: {
     headline: string;
@@ -28,6 +29,7 @@ const {
   title,
   description,
   alternateUrl,
+  ogImage,
   faqSchema,
   articleSchema,
 } = Astro.props;
@@ -40,7 +42,9 @@ const pageDescription = description || t.meta.siteDescription;
 
 const siteOrigin = Astro.site?.origin ?? 'https://www.krainii.com.ua';
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
-const ogImageUrl = new URL('/og-image.png', siteOrigin).toString();
+const ogImageUrl = ogImage
+  ? new URL(ogImage, siteOrigin).toString()
+  : new URL('/og-image.png', siteOrigin).toString();
 
 // Compute hreflang URLs accurately
 const currentPath = Astro.url.pathname;
