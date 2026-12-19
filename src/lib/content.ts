@@ -2,6 +2,7 @@ import Markdoc from '@markdoc/markdoc';
 import { toHTML, uriLooksSafe } from '@portabletext/to-html';
 import type { Locale } from '../i18n/ui';
 import { getSanityClient, urlForImage } from './sanity';
+import { translateUkToPl, translateHtmlUkToPl } from './translate';
 
 import siteSettingsFallback from '../data/settings/site.json';
 import faqUkFallback from '../data/faq/uk.json';
@@ -998,8 +999,58 @@ export async function getPosts(locale: Locale): Promise<PostEntry[]> {
         }`,
         { locale }
       );
-      if (Array.isArray(docs) && docs.length > 0) {
-        return docs.map(mapSanityPostMeta);
+
+      let results: PostEntry[] = Array.isArray(docs) ? docs.map(mapSanityPostMeta) : [];
+
+      // Auto-translate untranslated Ukrainian posts when viewing Polish (/pl/blog)
+      if (locale === 'pl') {
+        const ukDocs = await client.fetch<any[]>(
+          `*[_type == "post" && (language == "uk" || !defined(language)) && defined(slug.current)] | order(featured desc, publishedDate desc, _createdAt desc) {
+            "slug": slug.current,
+            title,
+            excerpt,
+            publishedDate,
+            category,
+            readingTime,
+            featured,
+            layoutMode,
+            coverImage,
+            "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
+            translationSlug,
+            seoTitle,
+            seoDescription
+          }`
+        );
+
+        const existingPlSlugs = new Set(results.map((r) => r.slug));
+        const untranslatedUk = (ukDocs || []).filter(
+          (u) => !u.translationSlug || !existingPlSlugs.has(u.translationSlug)
+        );
+
+        if (untranslatedUk.length > 0) {
+          const translatedPosts = await Promise.all(
+            untranslatedUk.map(async (u) => {
+              const meta = mapSanityPostMeta(u);
+              const [trTitle, trExcerpt] = await Promise.all([
+                translateUkToPl(meta.title),
+                translateUkToPl(meta.excerpt),
+              ]);
+              return {
+                ...meta,
+                title: trTitle,
+                excerpt: trExcerpt,
+                translationSlug: u.slug,
+              };
+            })
+          );
+          results = [...results, ...translatedPosts].sort((a, b) =>
+            (b.publishedDate ?? '').localeCompare(a.publishedDate ?? '')
+          );
+        }
+      }
+
+      if (results.length > 0) {
+        return results;
       }
     } catch (err) {
       console.warn('[Sanity] Fallback to local posts:', err);
@@ -1105,6 +1156,65 @@ export async function getPostBySlug(
           toc,
           sectionCards,
         };
+      }
+
+      // Auto-translate Ukrainian post on-the-fly if Polish version doesn't exist yet
+      if (locale === 'pl') {
+        const ukDoc = await client.fetch<any | null>(
+          `*[_type == "post" && (language == "uk" || !defined(language)) && slug.current == $slug][0] {
+            "slug": slug.current,
+            title,
+            excerpt,
+            publishedDate,
+            category,
+            readingTime,
+            featured,
+            layoutMode,
+            coverImage,
+            "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
+            translationSlug,
+            seoTitle,
+            seoDescription,
+            body
+          }`,
+          { slug }
+        );
+
+        if (ukDoc) {
+          const meta = mapSanityPostMeta(ukDoc);
+          const { html, toc, sectionCards } = renderPortableTextWithToc(
+            ukDoc.body || [],
+            'pl',
+            meta.layoutMode || 'single'
+          );
+          const [trTitle, trExcerpt, trHtml, trToc] = await Promise.all([
+            translateUkToPl(meta.title),
+            translateUkToPl(meta.excerpt),
+            translateHtmlUkToPl(html),
+            Promise.all(
+              toc.map(async (item) => ({
+                ...item,
+                text: await translateUkToPl(item.text),
+              }))
+            ),
+          ]);
+
+          return {
+            ...meta,
+            title: trTitle,
+            excerpt: trExcerpt,
+            seoTitle: trTitle,
+            seoDescription: trExcerpt,
+            translationSlug: ukDoc.slug,
+            readingTime:
+              typeof ukDoc.readingTime === 'number' && ukDoc.readingTime > 0
+                ? ukDoc.readingTime
+                : estimateReadingTime(trHtml),
+            html: trHtml,
+            toc: trToc,
+            sectionCards,
+          };
+        }
       }
     } catch (err) {
       console.warn('[Sanity] Fallback to local post by slug:', err);
