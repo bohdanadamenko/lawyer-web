@@ -26,6 +26,9 @@ const isSanityReady =
 export default defineConfig({
   site: 'https://www.krainii.com.ua',
   output: 'static',
+  prefetch: {
+    defaultStrategy: 'hover',
+  },
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),

@@ -24,7 +24,7 @@ const isServices = currentPath.startsWith('/posluhy') || currentPath.startsWith(
 const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/blog');
 ---
 
-<header transition:name="site-header" class="fixed top-3.5 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
+<header class="fixed top-3.5 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
   <!-- Instant Top Navigation / Language Switch Progress Bar -->
   <div
     id="nav-progress-bar"
@@ -104,25 +104,38 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
       <!-- Right Controls: Architectural Glass Segmented Switcher + Luminous CTA -->
       <div class="flex items-center gap-2">
         <div
-          class="inline-flex items-center gap-0.5 rounded-full bg-white/[0.05] p-1 border border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+          class="relative grid grid-cols-2 items-center rounded-full bg-white/[0.05] p-1 border border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
           role="navigation"
           aria-label="Language switcher"
         >
+          <!-- Active Glass Highlight Pill -->
+          <span
+            aria-hidden="true"
+            class:list={[
+              'lang-pill-slider pointer-events-none absolute top-1 bottom-1 left-1 w-9.5 rounded-full bg-white/[0.16] border border-white/26 shadow-[0_0_14px_rgba(240,206,126,0.16),inset_0_1px_0_rgba(255,255,255,0.34)]',
+              locale === 'pl' && 'is-pl',
+            ]}
+          ></span>
+
           <a
             href={ukPath}
             hreflang="uk"
+            aria-current={locale === 'uk' ? 'page' : undefined}
+            data-lang-switch={locale !== 'uk' ? 'uk' : undefined}
+            data-lang-active={locale === 'uk' ? 'true' : undefined}
+            data-astro-prefetch={locale !== 'uk' ? 'viewport' : undefined}
             class:list={[
-              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-all duration-200 active:scale-90',
+              'relative z-10 inline-flex items-center justify-center w-9.5 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
               locale === 'uk'
-                ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
-                : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
+                ? 'text-white'
+                : 'text-slate-300/75 hover:text-white',
             ]}
           >
             <span>UA</span>
             <!-- Subtle razor-thin dual-color flag light accent along bottom edge -->
             <span
               class:list={[
-                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#0057B7_0%,#0057B7_50%,#FFD700_50%,#FFD700_100%)] transition-opacity duration-200',
+                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#0057B7_0%,#0057B7_50%,#FFD700_50%,#FFD700_100%)] transition-opacity duration-300',
                 locale === 'uk' ? 'opacity-95' : 'opacity-35',
               ]}
               aria-hidden="true"
@@ -132,18 +145,22 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
           <a
             href={plPath}
             hreflang="pl"
+            aria-current={locale === 'pl' ? 'page' : undefined}
+            data-lang-switch={locale !== 'pl' ? 'pl' : undefined}
+            data-lang-active={locale === 'pl' ? 'true' : undefined}
+            data-astro-prefetch={locale !== 'pl' ? 'viewport' : undefined}
             class:list={[
-              'relative overflow-hidden inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-all duration-200 active:scale-90',
+              'relative z-10 inline-flex items-center justify-center w-9.5 py-1 rounded-full text-[11px] font-bold tracking-[0.08em] transition-colors duration-200',
               locale === 'pl'
-                ? 'bg-white/[0.15] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
-                : 'text-slate-300/75 hover:text-white hover:bg-white/[0.06] border border-transparent',
+                ? 'text-white'
+                : 'text-slate-300/75 hover:text-white',
             ]}
           >
             <span>PL</span>
             <!-- Subtle razor-thin dual-color flag light accent along bottom edge -->
             <span
               class:list={[
-                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#F8FAFC_0%,#F8FAFC_50%,#F43F5E_50%,#F43F5E_100%)] transition-opacity duration-200',
+                'pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[linear-gradient(90deg,#F8FAFC_0%,#F8FAFC_50%,#F43F5E_50%,#F43F5E_100%)] transition-opacity duration-300',
                 locale === 'pl' ? 'opacity-95' : 'opacity-35',
               ]}
               aria-hidden="true"
@@ -225,11 +242,243 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
 </header>
 
 <script>
-  document.addEventListener('astro:before-preparation', () => {
+  interface SavedLangAnchor {
+    x: number;
+    y: number;
+    targetLang: string;
+    anchorKind?: 'id' | 'block';
+    anchorId?: string;
+    anchorIdx?: number;
+    anchorTotal?: number;
+    anchorTop?: number;
+  }
+
+  const ANCHOR_BLOCKS_SELECTOR =
+    'main .article-section-card, main .section-shell, main > section';
+
+  let savedLangState: SavedLangAnchor | null = null;
+  let pendingLangTarget: string | null = null;
+  let persistStyleSeq = 0;
+
+  function captureViewportAnchor(targetLang: string): SavedLangAnchor {
+    const x = window.scrollX;
+    const y = window.scrollY;
+    if (y < 48) {
+      return { x, y, targetLang };
+    }
+
+    const focalY = 104; // Right below fixed floating header
+
+    // 1. Prefer language-independent ID landmarks currently near the top reading line
+    const idCandidates = Array.from(
+      document.querySelectorAll<HTMLElement>('main [id]')
+    ).filter((el) => /^(about|services|faq|contact|sec-\d+)$/.test(el.id));
+
+    let bestIdEl: HTMLElement | null = null;
+    let bestIdDist = Infinity;
+    for (const el of idCandidates) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom > 72 && rect.top < window.innerHeight * 0.78) {
+        const dist = Math.abs(rect.top - focalY);
+        if (dist < bestIdDist) {
+          bestIdDist = dist;
+          bestIdEl = el;
+        }
+      }
+    }
+
+    if (bestIdEl) {
+      return {
+        x,
+        y,
+        targetLang,
+        anchorKind: 'id',
+        anchorId: bestIdEl.id,
+        anchorTop: bestIdEl.getBoundingClientRect().top,
+      };
+    }
+
+    // 2. Fallback to structural section/card index when visible in viewport
+    const blocks = Array.from(
+      document.querySelectorAll<HTMLElement>(ANCHOR_BLOCKS_SELECTOR)
+    );
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    blocks.forEach((el, idx) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom > 72 && rect.top < window.innerHeight * 0.78) {
+        const dist = Math.abs(rect.top - focalY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      }
+    });
+
+    if (bestIdx >= 0) {
+      return {
+        x,
+        y,
+        targetLang,
+        anchorKind: 'block',
+        anchorIdx: bestIdx,
+        anchorTotal: blocks.length,
+        anchorTop: blocks[bestIdx].getBoundingClientRect().top,
+      };
+    }
+
+    return { x, y, targetLang };
+  }
+
+  // Prevent redundant reload on active language pill & flag explicit language clicks
+  document.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (target.closest('[data-lang-active="true"]')) {
+        e.preventDefault();
+        return;
+      }
+      const switchEl = target.closest('[data-lang-switch]');
+      if (switchEl) {
+        const val = switchEl.getAttribute('data-lang-switch');
+        pendingLangTarget =
+          val === 'pl' || val === 'uk'
+            ? val
+            : document.documentElement.lang === 'pl'
+              ? 'uk'
+              : 'pl';
+      }
+    },
+    { capture: true }
+  );
+
+  document.addEventListener('astro:before-preparation', (ev: any) => {
+    document.documentElement.dataset.vtActive = '1';
+
     const bar = document.getElementById('nav-progress-bar');
     if (bar) {
       bar.style.opacity = '1';
       bar.style.width = '72%';
+    }
+
+    const fromEl = ev.sourceElement as Element | undefined;
+    const switchEl = fromEl?.closest?.('[data-lang-switch]');
+    const isLangSwitch = Boolean(pendingLangTarget || switchEl);
+
+    if (isLangSwitch) {
+      const targetLang =
+        pendingLangTarget ||
+        switchEl?.getAttribute('data-lang-switch') ||
+        (document.documentElement.lang === 'pl' ? 'uk' : 'pl');
+      savedLangState = captureViewportAnchor(targetLang);
+      document.documentElement.dataset.vtKind = 'lang';
+    } else {
+      savedLangState = null;
+      delete document.documentElement.dataset.vtKind;
+      delete document.documentElement.dataset.langSlide;
+    }
+    pendingLangTarget = null;
+  });
+
+  document.addEventListener('astro:before-swap', (ev: any) => {
+    const nextDoc = ev.newDocument as Document | undefined;
+    if (!nextDoc) return;
+
+    nextDoc.documentElement.dataset.vtActive = '1';
+
+    // CRITICAL FIX: Persist identical <style> tags (including @font-face Manrope/JetBrains Mono & global.css)
+    // across swapHeadElements so the browser NEVER unloads/reloads web fonts or flashes fallback font metrics!
+    const currentStyles = Array.from(document.head.querySelectorAll('style'));
+    const incomingStyles = Array.from(nextDoc.head.querySelectorAll('style'));
+    const matchedIncoming = new Set<HTMLStyleElement>();
+
+    for (const curStyle of currentStyles) {
+      const viteId = curStyle.getAttribute('data-vite-dev-id');
+      const curText = curStyle.textContent;
+      const match = incomingStyles.find((inc) => {
+        if (matchedIncoming.has(inc)) return false;
+        if (viteId && inc.getAttribute('data-vite-dev-id') === viteId) {
+          return true;
+        }
+        return Boolean(curText && inc.textContent === curText);
+      });
+
+      if (match) {
+        matchedIncoming.add(match);
+        const persistKey =
+          curStyle.getAttribute('data-astro-transition-persist') ||
+          `head-style-${++persistStyleSeq}`;
+        curStyle.setAttribute('data-astro-transition-persist', persistKey);
+        match.setAttribute('data-astro-transition-persist', persistKey);
+      }
+    }
+
+    // Pre-mark reveal cards visible BEFORE View Transition captures new snapshot so cards never slide/pop
+    nextDoc
+      .querySelectorAll<HTMLElement>('.reveal-up')
+      .forEach((el) => el.classList.add('is-visible'));
+
+    if (savedLangState) {
+      nextDoc.documentElement.dataset.vtKind = 'lang';
+    }
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    // Runs synchronously inside startViewTransition BEFORE new snapshot is captured -> 0px card/heading jump!
+    if (savedLangState) {
+      const state = savedLangState;
+      savedLangState = null;
+
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      let targetY = Math.min(state.y, maxScroll);
+
+      window.scrollTo({
+        left: state.x,
+        top: targetY,
+        behavior: 'instant' as ScrollBehavior,
+      });
+
+      // Fine-align the exact structural card/section in front of the user's eyes so text height differences above don't shift it!
+      if (typeof state.anchorTop === 'number') {
+        let matchedEl: HTMLElement | null = null;
+        if (state.anchorKind === 'id' && state.anchorId) {
+          matchedEl = document.getElementById(state.anchorId);
+        } else if (
+          state.anchorKind === 'block' &&
+          typeof state.anchorIdx === 'number'
+        ) {
+          const blocks = Array.from(
+            document.querySelectorAll<HTMLElement>(ANCHOR_BLOCKS_SELECTOR)
+          );
+          if (blocks.length === state.anchorTotal) {
+            matchedEl = blocks[state.anchorIdx] || null;
+          }
+        }
+
+        if (matchedEl) {
+          const delta = matchedEl.getBoundingClientRect().top - state.anchorTop;
+          if (Math.abs(delta) > 0.5 && Math.abs(delta) < 600) {
+            targetY = Math.max(0, Math.min(maxScroll, targetY + delta));
+            window.scrollTo({
+              left: state.x,
+              top: targetY,
+              behavior: 'instant' as ScrollBehavior,
+            });
+          }
+        }
+      }
+
+      if (history.state && typeof history.state === 'object') {
+        history.replaceState(
+          { ...history.state, scrollX: state.x, scrollY: targetY },
+          ''
+        );
+      }
     }
   });
 
@@ -241,9 +490,14 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
         bar.style.opacity = '0';
         setTimeout(() => {
           bar.style.width = '0%';
-        }, 200);
-      }, 180);
+        }, 220);
+      }, 160);
     }
+
+    setTimeout(() => {
+      delete document.documentElement.dataset.vtKind;
+      delete document.documentElement.dataset.vtActive;
+    }, 420);
 
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');

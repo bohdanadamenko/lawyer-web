@@ -214,6 +214,38 @@ const keyValueCardMember = defineArrayMember({
   },
 });
 
+const htmlBlockMember = defineArrayMember({
+  name: 'htmlBlock',
+  title: 'HTML-код (вставка)',
+  type: 'object',
+  icon: CodeIcon,
+  fields: [
+    defineField({
+      name: 'label',
+      title: 'Внутрішня назва блоку (не показується на сайті)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'code',
+      title: 'HTML-код (iframe, віджет, форма, таблиця, власна верстка)',
+      description:
+        'Теги <script> та inline-обробники (onclick тощо) автоматично видаляються з міркувань безпеки. Дозволені iframe, style, div, table, img, a та інші.',
+      type: 'text',
+      rows: 12,
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: {
+    select: { label: 'label', code: 'code' },
+    prepare({ label, code }) {
+      return {
+        title: `🧩 ${label || 'HTML-код'}`,
+        subtitle: String(code || '').slice(0, 80),
+      };
+    },
+  },
+});
+
 const ctaBlockMember = defineArrayMember({
   name: 'ctaBlock',
   title: 'Кнопка дії / Банер у статті',
@@ -274,18 +306,63 @@ const singleImageMember = defineArrayMember({
       type: 'string',
     }),
     defineField({
-      name: 'layout',
-      title: 'Розмір та відображення у статті',
+      name: 'size',
+      title: 'Розмір зображення',
       type: 'string',
       options: {
         list: [
-          { title: 'На всю ширину тексту (Стандартно)', value: 'full' },
-          { title: 'Компактно по центру (для емблем, документів, квадратних фото)', value: 'compact' },
+          { title: 'На всю ширину', value: 'full' },
+          { title: 'Широке (≈ 820 px)', value: 'wide' },
+          { title: 'Середнє (≈ 560 px)', value: 'medium' },
+          { title: 'Мале (≈ 360 px)', value: 'small' },
+          { title: 'Мініатюра (≈ 220 px — емблеми, лого)', value: 'tiny' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'full',
+    }),
+    defineField({
+      name: 'align',
+      title: 'Вирівнювання',
+      type: 'string',
+      options: {
+        list: [
+          { title: '⬅️ По лівому краю', value: 'left' },
+          { title: '⏺️ По центру', value: 'center' },
+          { title: '➡️ По правому краю', value: 'right' },
         ],
         layout: 'radio',
         direction: 'horizontal',
       },
-      initialValue: 'full',
+      initialValue: 'center',
+    }),
+    defineField({
+      name: 'wrap',
+      title: 'Обтікання текстом (на ПК текст обтікає зображення збоку; працює для розмірів менших за «Широке»)',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'frame',
+      title: 'Оформлення',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Скляна рамка', value: 'glass' },
+          { title: 'Без рамки (прозорі PNG, лого)', value: 'none' },
+          { title: 'Заокруглене фото', value: 'rounded' },
+          { title: 'Коло (портрети)', value: 'circle' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'glass',
+    }),
+    defineField({
+      name: 'layout',
+      title: '(застаріле) Режим — використовуйте поля вище',
+      type: 'string',
+      hidden: true,
     }),
   ],
 });
@@ -428,6 +505,7 @@ const sectionCardMember = defineArrayMember({
         cardsGridMember,
         calloutMember,
         ctaBlockMember,
+        htmlBlockMember,
         singleImageMember,
       ],
       validation: (Rule) => Rule.required(),
@@ -462,6 +540,7 @@ const portableTextBody = defineField({
     cardsGridMember,
     calloutMember,
     keyValueCardMember,
+    htmlBlockMember,
 
     // 4. STEP-BY-STEP TIMELINE
     defineArrayMember({
@@ -836,6 +915,13 @@ export const postType = defineType({
   name: 'post',
   title: 'Стаття блогу',
   type: 'document',
+  fieldsets: [
+    {
+      name: 'coverSettings',
+      title: '🖼️ Обкладинка статті / Zdjęcie główne (розмір, кадрування та центрування)',
+      options: { collapsible: false },
+    },
+  ],
   fields: [
     defineField({
       name: 'language',
@@ -871,18 +957,95 @@ export const postType = defineType({
     }),
     defineField({
       name: 'coverImage',
-      title: 'Обкладинка статті / Zdjęcie główne',
+      title: 'Файл зображення обкладинки',
+      fieldset: 'coverSettings',
       description:
-        'Оптимальний розмір для широкої обкладинки: 1600×1000 px (16:10) або 1200×675 px (16:9), JPG/WebP. Квадратні зображення (1:1, напр. 1080×1080 або 2048×2048) також підтримуються автоматично без обрізання країв.',
+        'Завантажте фото (можна також натиснути іконку кадрування на фото, щоб обрізати краї або пересунути кружечок фокусу Hotspot).',
       type: 'image',
       options: { hotspot: true },
       fields: [
         defineField({
           name: 'alt',
           type: 'string',
-          title: 'Alt-опис обкладинки',
+          title: 'Alt-опис обкладинки (для SEO)',
         }),
       ],
+    }),
+    defineField({
+      name: 'coverFit',
+      title: 'Режим кадрування обкладинки',
+      fieldset: 'coverSettings',
+      type: 'string',
+      options: {
+        list: [
+          {
+            title: '✨ Автоматично (широкі фото заповнюють блок, квадратні/вертикальні — без обрізання)',
+            value: 'auto',
+          },
+          {
+            title: '🖼️ Заповнити блок (Cover — обрізає зайве з вирівнюванням за центром фокусу)',
+            value: 'cover',
+          },
+          {
+            title: '📐 Показати повністю без обрізання (Contain — для афіш із текстом, логотипів, документів)',
+            value: 'contain',
+          },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'auto',
+    }),
+    defineField({
+      name: 'coverPosition',
+      title: 'Центрування / фокус обкладинки (для режиму «Заповнити блок»)',
+      fieldset: 'coverSettings',
+      type: 'string',
+      options: {
+        list: [
+          { title: '🎯 За кружечком Hotspot', value: 'hotspot' },
+          { title: '⏺️ По центру', value: 'center' },
+          { title: '⬆️ Зверху', value: 'top' },
+          { title: '⬇️ Знизу', value: 'bottom' },
+          { title: '⬅️ Ліворуч', value: 'left' },
+          { title: '➡️ Праворуч', value: 'right' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'hotspot',
+    }),
+    defineField({
+      name: 'coverPostSize',
+      title: 'Розмір обкладинки всередині самої статті',
+      fieldset: 'coverSettings',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'На всю ширину статті (Стандартно)', value: 'full' },
+          { title: 'Широка (≈ 760 px)', value: 'wide' },
+          { title: 'Компактна (≈ 520 px — емблеми, квадратні постери)', value: 'medium' },
+          { title: 'Мала (≈ 340 px)', value: 'small' },
+          { title: 'Приховати всередині статті (показувати лише у картці блогу)', value: 'hide' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'full',
+    }),
+    defineField({
+      name: 'coverPostAlign',
+      title: 'Вирівнювання блоку обкладинки всередині статті',
+      fieldset: 'coverSettings',
+      type: 'string',
+      options: {
+        list: [
+          { title: '⬅️ Ліворуч', value: 'left' },
+          { title: '⏺️ По центру', value: 'center' },
+          { title: '➡️ Праворуч', value: 'right' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'center',
     }),
     defineField({
       name: 'excerpt',

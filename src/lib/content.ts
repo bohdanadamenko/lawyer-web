@@ -76,6 +76,10 @@ export interface ServiceWithHtml extends ServiceEntry {
   html: string;
 }
 
+export type CoverFitMode = 'auto' | 'cover' | 'contain';
+export type CoverPostSize = 'full' | 'wide' | 'medium' | 'small' | 'hide';
+export type CoverPostAlign = 'left' | 'center' | 'right';
+
 export interface PostEntry {
   slug: string;
   title: string;
@@ -88,6 +92,10 @@ export interface PostEntry {
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
   coverAspectRatio?: number | null;
+  coverFit?: CoverFitMode;
+  coverObjectPosition?: string;
+  coverPostSize?: CoverPostSize;
+  coverPostAlign?: CoverPostAlign;
   translationSlug?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -321,27 +329,13 @@ function renderPortableTextWithToc(
               const isExt = /^https?:\/\//i.test(rawHref);
 
               return `<div class="article-mini-card">
-                <div>
-                  <div class="flex items-start gap-3 mb-2.5">
-                    ${
-                      badge
-                        ? `<span class="w-9 h-9 rounded-xl bg-gold-400/14 border border-gold-400/32 text-gold-300 font-mono-tech text-xs font-bold flex items-center justify-center shrink-0">${badge}</span>`
-                        : ''
-                    }
-                    <div class="min-w-0">
-                      <p class="text-base font-bold text-white leading-snug m-0">${cTitle}</p>
-                      ${
-                        subtitle
-                          ? `<p class="text-xs font-semibold text-gold-300/90 mt-0.5 m-0">${subtitle}</p>`
-                          : ''
-                      }
-                    </div>
-                  </div>
-                  ${
-                    text
-                      ? `<p class="text-sm text-slate-300/90 leading-relaxed whitespace-pre-line m-0 mt-2">${text}</p>`
-                      : ''
-                  }
+                <div class="mini-card-top">
+                  ${badge ? `<span class="mini-card-badge">${badge}</span>` : '<span></span>'}
+                  ${subtitle ? `<span class="mini-card-pill">${subtitle}</span>` : ''}
+                </div>
+                <div class="mini-card-body">
+                  <p class="mini-card-title">${cTitle}</p>
+                  ${text ? `<p class="mini-card-text">${text}</p>` : ''}
                 </div>
                 ${
                   safeHref
@@ -368,20 +362,42 @@ function renderPortableTextWithToc(
         image: ({ value }) => {
           const builder = urlForImage(value);
           if (!builder) return '';
-          const isCompact = value?.layout === 'compact';
+          const legacyCompact = value?.layout === 'compact';
+          const size = value?.size || (legacyCompact ? 'medium' : 'full');
+          const align = value?.align || 'center';
+          const frame = value?.frame || 'glass';
+          const wrap =
+            value?.wrap === true && size !== 'full' && size !== 'wide' && align !== 'center';
+          const widthMap: Record<string, number> = {
+            full: 1400,
+            wide: 1000,
+            medium: 700,
+            small: 480,
+            tiny: 320,
+          };
           const src = builder
-            .width(isCompact ? 800 : 1400)
+            .width(widthMap[size] || 1400)
             .fit('max')
             .auto('format')
             .url();
           const alt = escapeHtml(value?.alt || '');
           const caption = value?.caption ? escapeHtml(value.caption) : '';
-          return `<figure class="my-8 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.03] ${
-            isCompact ? 'max-w-md mx-auto' : 'w-full'
-          }"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" class="w-full h-auto object-contain" />${
-            caption
-              ? `<figcaption class="px-4 py-2.5 text-xs text-slate-400 border-t border-white/10 text-center">${caption}</figcaption>`
-              : ''
+          const cls = [
+            'post-img',
+            `post-img--${size}`,
+            `post-img--${align}`,
+            `post-img--${frame}`,
+            wrap ? 'post-img--wrap' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const objPos = computeSanityObjectPosition(value, 'hotspot');
+          const imgStyle =
+            frame === 'circle' && objPos !== '50% 50%'
+              ? ` style="object-position: ${escapeHtml(objPos)};"`
+              : '';
+          return `<figure class="${cls}"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"${imgStyle} />${
+            caption ? `<figcaption>${caption}</figcaption>` : ''
           }</figure>`;
         },
 
@@ -548,14 +564,16 @@ function renderPortableTextWithToc(
           const extAttrs = isExternal
             ? ' target="_blank" rel="noopener noreferrer"'
             : '';
-          return `<div class="not-prose my-8 rounded-3xl border border-gold-400/35 bg-[linear-gradient(135deg,rgba(240,206,126,0.11)_0%,rgba(255,255,255,0.04)_100%)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div class="min-w-0">
-              ${title ? `<p class="text-lg font-bold text-white leading-snug m-0">${title}</p>` : ''}
-              ${text ? `<p class="text-sm text-slate-300/90 mt-1.5 leading-relaxed m-0">${text}</p>` : ''}
+          return `<div class="cta-card not-prose">
+            <div class="cta-card-copy">
+              ${title ? `<p class="cta-card-title">${title}</p>` : ''}
+              ${text ? `<p class="cta-card-text">${text}</p>` : ''}
             </div>
-            <a href="${href}"${extAttrs} class="h-11 inline-flex items-center justify-center gap-2 px-6 rounded-full btn-luminous text-xs sm:text-sm font-bold shrink-0 no-underline">
-              <span>${btn}</span>
-              <span>→</span>
+            <a href="${href}"${extAttrs} class="cta-card-btn">
+              <span class="cta-card-btn-label">${btn}</span>
+              <span class="cta-card-btn-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              </span>
             </a>
           </div>`;
         },
@@ -580,6 +598,17 @@ function renderPortableTextWithToc(
             <div class="grid grid-cols-1 ${cols} gap-4">${cards}</div>
             ${caption ? `<figcaption class="mt-2.5 text-xs text-slate-400 text-center">${caption}</figcaption>` : ''}
           </figure>`;
+        },
+
+        htmlBlock: ({ value }) => {
+          const raw = String(value?.code || '');
+          if (!raw.trim()) return '';
+          const safe = raw
+            .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+            .replace(/<script[^>]*>/gi, '')
+            .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1=$2#$2');
+          return `<div class="not-prose html-embed my-8">${safe}</div>`;
         },
 
         youtubeEmbed: ({ value }) => {
@@ -951,13 +980,76 @@ function getLocalPostsWithHtml(locale: Locale): PostWithHtml[] {
     .sort((a, b) => (b.publishedDate ?? '').localeCompare(a.publishedDate ?? ''));
 }
 
+function computeSanityObjectPosition(imageObj: any, positionPreset?: string): string {
+  const presetMap: Record<string, string> = {
+    center: '50% 50%',
+    top: '50% 0%',
+    bottom: '50% 100%',
+    left: '0% 50%',
+    right: '100% 50%',
+  };
+  if (positionPreset && positionPreset !== 'hotspot' && presetMap[positionPreset]) {
+    return presetMap[positionPreset];
+  }
+  const hs = imageObj?.hotspot;
+  if (hs && typeof hs.x === 'number' && typeof hs.y === 'number') {
+    const crop = imageObj?.crop || {};
+    const cropLeft = typeof crop.left === 'number' ? crop.left : 0;
+    const cropRight = typeof crop.right === 'number' ? crop.right : 0;
+    const cropTop = typeof crop.top === 'number' ? crop.top : 0;
+    const cropBottom = typeof crop.bottom === 'number' ? crop.bottom : 0;
+    const cropW = Math.max(0.05, 1 - cropLeft - cropRight);
+    const cropH = Math.max(0.05, 1 - cropTop - cropBottom);
+    const relX = Math.min(1, Math.max(0, (hs.x - cropLeft) / cropW));
+    const relY = Math.min(1, Math.max(0, (hs.y - cropTop) / cropH));
+    return `${(relX * 100).toFixed(1)}% ${(relY * 100).toFixed(1)}%`;
+  }
+  return '50% 50%';
+}
+
+function computeEffectiveAspectRatio(rawRatio: unknown, crop: any): number | null {
+  if (typeof rawRatio !== 'number' || !Number.isFinite(rawRatio) || rawRatio <= 0) {
+    return null;
+  }
+  if (!crop) return rawRatio;
+  const cropLeft = typeof crop.left === 'number' ? crop.left : 0;
+  const cropRight = typeof crop.right === 'number' ? crop.right : 0;
+  const cropTop = typeof crop.top === 'number' ? crop.top : 0;
+  const cropBottom = typeof crop.bottom === 'number' ? crop.bottom : 0;
+  const cropW = Math.max(0.05, 1 - cropLeft - cropRight);
+  const cropH = Math.max(0.05, 1 - cropTop - cropBottom);
+  return rawRatio * (cropW / cropH);
+}
+
 function mapSanityPostMeta(d: any): PostEntry {
   const builder = d.coverImage ? urlForImage(d.coverImage) : null;
   const coverImageUrl = builder
     ? builder.width(1600).fit('max').auto('format').url()
     : null;
-  const coverAspectRatio =
-    typeof d.coverAspectRatio === 'number' ? d.coverAspectRatio : null;
+  const coverAspectRatio = computeEffectiveAspectRatio(
+    d.coverAspectRatio,
+    d.coverImage?.crop
+  );
+  const rawFit = d.coverFit || d.coverImage?.fit;
+  const coverFit: CoverFitMode =
+    rawFit === 'cover' || rawFit === 'contain' ? rawFit : 'auto';
+  const coverObjectPosition = computeSanityObjectPosition(
+    d.coverImage,
+    d.coverPosition || d.coverImage?.position
+  );
+  const rawPostSize = d.coverPostSize || d.coverImage?.postSize;
+  const coverPostSize: CoverPostSize =
+    rawPostSize === 'wide' ||
+    rawPostSize === 'medium' ||
+    rawPostSize === 'small' ||
+    rawPostSize === 'hide'
+      ? rawPostSize
+      : 'full';
+  const rawPostAlign = d.coverPostAlign || d.coverImage?.postAlign;
+  const coverPostAlign: CoverPostAlign =
+    rawPostAlign === 'left' || rawPostAlign === 'right'
+      ? rawPostAlign
+      : 'center';
 
   return {
     slug: d.slug,
@@ -971,6 +1063,10 @@ function mapSanityPostMeta(d: any): PostEntry {
     coverImageUrl,
     coverImageAlt: d.coverImage?.alt || d.title,
     coverAspectRatio,
+    coverFit,
+    coverObjectPosition,
+    coverPostSize,
+    coverPostAlign,
     translationSlug: d.translationSlug || undefined,
     seoTitle: d.seoTitle || undefined,
     seoDescription: d.seoDescription || undefined,
@@ -992,6 +1088,10 @@ export async function getPosts(locale: Locale): Promise<PostEntry[]> {
           featured,
           layoutMode,
           coverImage,
+          coverFit,
+          coverPosition,
+          coverPostSize,
+          coverPostAlign,
           "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
           translationSlug,
           seoTitle,
@@ -1015,6 +1115,10 @@ export async function getPosts(locale: Locale): Promise<PostEntry[]> {
             featured,
             layoutMode,
             coverImage,
+            coverFit,
+            coverPosition,
+            coverPostSize,
+            coverPostAlign,
             "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
             translationSlug,
             seoTitle,
@@ -1077,6 +1181,10 @@ export async function getPostsWithHtml(locale: Locale): Promise<PostWithHtml[]> 
           featured,
           layoutMode,
           coverImage,
+          coverFit,
+          coverPosition,
+          coverPostSize,
+          coverPostAlign,
           "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
           translationSlug,
           seoTitle,
@@ -1131,6 +1239,10 @@ export async function getPostBySlug(
           featured,
           layoutMode,
           coverImage,
+          coverFit,
+          coverPosition,
+          coverPostSize,
+          coverPostAlign,
           "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
           translationSlug,
           seoTitle,
@@ -1171,6 +1283,10 @@ export async function getPostBySlug(
             featured,
             layoutMode,
             coverImage,
+            coverFit,
+            coverPosition,
+            coverPostSize,
+            coverPostAlign,
             "coverAspectRatio": coverImage.asset->metadata.dimensions.aspectRatio,
             translationSlug,
             seoTitle,

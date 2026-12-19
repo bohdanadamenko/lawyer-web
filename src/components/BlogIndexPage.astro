@@ -128,6 +128,8 @@ const categoryKeys = Array.from(new Set(posts.map((p) => p.category)));
                   category={post.category}
                   coverImageUrl={post.coverImageUrl}
                   coverAspectRatio={post.coverAspectRatio}
+                  coverFit={post.coverFit}
+                  coverPosition={post.coverObjectPosition}
                   alt={post.coverImageAlt || post.title}
                   locale={locale}
                 />

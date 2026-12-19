@@ -282,23 +282,25 @@ const articleJsonLd = articleSchema
         }
       };
 
+      const toggleTopBtn = () => {
+        const topBtn = document.getElementById('back-to-top-btn');
+        if (!topBtn) return;
+        const show = window.scrollY > 420;
+        topBtn.classList.toggle('opacity-0', !show);
+        topBtn.classList.toggle('translate-y-3', !show);
+        topBtn.classList.toggle('pointer-events-none', !show);
+      };
+
+      window.addEventListener('scroll', toggleTopBtn, { passive: true });
+
       document.addEventListener('astro:page-load', () => {
         initSpatialEffects();
+        toggleTopBtn();
 
         const topBtn = document.getElementById('back-to-top-btn');
-        if (topBtn) {
-          const toggleTopBtn = () => {
-            const show = window.scrollY > 420;
-            topBtn.classList.toggle('opacity-0', !show);
-            topBtn.classList.toggle('translate-y-3', !show);
-            topBtn.classList.toggle('pointer-events-none', !show);
-          };
-          window.addEventListener('scroll', toggleTopBtn, { passive: true });
-          toggleTopBtn();
-          topBtn.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
-        }
+        topBtn?.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       });
     </script>
   </body>

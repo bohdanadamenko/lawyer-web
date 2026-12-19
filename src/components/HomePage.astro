@@ -23,6 +23,8 @@ const [settings, services, posts, faqItems] = await Promise.all([
 const lawyerName = locale === 'pl' ? settings.lawyerNamePl : settings.lawyerNameUk;
 const servicesBasePath = locale === 'pl' ? '/pl/uslugi' : '/posluhy';
 const blogBasePath = localizedPath(locale, '/blog');
+const carouselPosts = posts.slice(0, 12);
+const hasDesktopPeek = carouselPosts.length > 3;
 
 // Asymmetric 12-column Bento pattern: (7 + 5), (5 + 7), (6 + 6)
 const bentoSpans = [
@@ -468,79 +470,189 @@ const bentoSpans = [
     </section>
 
     <!-- ======================================================================
-         BLOG & INSIGHTS — MACRO GLASS CARD 03
+         BLOG & INSIGHTS — MACRO GLASS CARD 03 (SPATIAL GLASS CAROUSEL)
          ====================================================================== -->
-    <section class="relative py-4 lg:py-5">
+    <section class="relative py-4 lg:py-5" data-blog-carousel>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="section-shell section-shell-cool p-6 sm:p-9 lg:p-11">
-        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-10">
-          <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-2.5 mb-3">
-              <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
-                <Icon name="book-open" class="w-3.5 h-3.5" />
-              </span>
-              <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
-                {t.sections.blogEyebrow}
-              </p>
+          <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7 lg:mb-9">
+            <div class="max-w-3xl">
+              <div class="inline-flex items-center gap-2.5 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0">
+                  <Icon name="book-open" class="w-3.5 h-3.5" />
+                </span>
+                <p class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-gold-400 font-semibold">
+                  {t.sections.blogEyebrow}
+                </p>
+              </div>
+              <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em] text-balance">
+                {t.sections.blogTitle}
+              </h2>
             </div>
-            <h2 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.03em] text-balance">
-              {t.sections.blogTitle}
-            </h2>
+
+            <div class="flex items-center gap-2.5 self-start md:self-auto shrink-0">
+              {carouselPosts.length > 1 && (
+                <div class="hidden sm:inline-flex items-center gap-2 mr-1">
+                  <button
+                    type="button"
+                    data-carousel-prev
+                    disabled
+                    aria-label={locale === 'pl' ? 'Poprzedni artykuł' : 'Попередня стаття'}
+                    class="blog-carousel-nav-btn"
+                  >
+                    <Icon name="arrow-right" class="w-4 h-4 rotate-180" />
+                  </button>
+                  <button
+                    type="button"
+                    data-carousel-next
+                    aria-label={locale === 'pl' ? 'Następny artykuł' : 'Наступна стаття'}
+                    class="blog-carousel-nav-btn"
+                  >
+                    <Icon name="arrow-right" class="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              <a
+                href={blogBasePath}
+                class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass hover:border-gold-400/50 hover:text-gold-300 text-xs sm:text-sm font-semibold shrink-0"
+              >
+                <span>{t.sections.allPosts}</span>
+                <Icon name="arrow-right" class="w-4 h-4" />
+              </a>
+            </div>
           </div>
-          <a
-            href={blogBasePath}
-            class="h-11 inline-flex items-center gap-2 px-5 rounded-full btn-glass hover:border-gold-400/50 hover:text-gold-300 text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto"
+
+          <!-- Horizontal Scroll-Snap Viewport with Soft Edge Peek Fade -->
+          <div
+            class="blog-carousel-viewport"
+            data-carousel-viewport
+            data-mask={hasDesktopPeek ? 'right' : undefined}
           >
-            <span>{t.sections.allPosts}</span>
-            <Icon name="arrow-right" class="w-4 h-4" />
-          </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {posts.slice(0, 3).map((post) => (
-            <a
-              href={`${blogBasePath}/${post.slug}`}
-              class="reveal-up group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 h-full flex flex-col justify-between cursor-pointer"
+            <div
+              class="blog-carousel-track"
+              data-carousel-track
+              role="region"
+              aria-label={t.sections.blogTitle}
             >
-              <div>
-                <BlogCover
-                  category={post.category}
-                  coverImageUrl={post.coverImageUrl}
-                  coverAspectRatio={post.coverAspectRatio}
-                  alt={post.coverImageAlt || post.title}
-                  locale={locale}
-                />
+              {carouselPosts.map((post, idx) => (
+                <a
+                  href={`${blogBasePath}/${post.slug}`}
+                  data-carousel-slide={idx}
+                  draggable="false"
+                  class:list={[
+                    'blog-carousel-slide reveal-up group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer',
+                    hasDesktopPeek
+                      ? 'w-[84%] sm:w-[45%] lg:w-[30.6%]'
+                      : 'w-[84%] sm:w-[46%] lg:w-[calc((100%-3rem)/3)]',
+                  ]}
+                >
+                  <div>
+                    <BlogCover
+                      category={post.category}
+                      coverImageUrl={post.coverImageUrl}
+                      coverAspectRatio={post.coverAspectRatio}
+                      coverFit={post.coverFit}
+                      coverPosition={post.coverObjectPosition}
+                      alt={post.coverImageAlt || post.title}
+                      locale={locale}
+                    />
 
-                <div class="px-2 pt-5">
-                  <div class="flex items-center justify-between gap-2 text-xs mb-3.5">
-                    <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full group-hover:border-gold-400/35">
-                      {t.categories[post.category as keyof typeof t.categories] || post.category}
-                    </span>
-                    <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
-                      {post.readingTime} {t.sections.minRead}
+                    <div class="px-2 pt-5">
+                      <div class="flex items-center justify-between gap-2 text-xs mb-3.5">
+                        <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full group-hover:border-gold-400/35">
+                          {t.categories[post.category as keyof typeof t.categories] || post.category}
+                        </span>
+                        <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
+                          {post.readingTime} {t.sections.minRead}
+                        </span>
+                      </div>
+                      <h3 class="text-lg sm:text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-2.5 group-hover:text-gold-300 transition-colors duration-200">
+                        {post.title}
+                      </h3>
+                      <p class="text-sm text-slate-300/85 leading-relaxed line-clamp-3">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="px-2 mt-5 pt-4 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 flex items-center justify-between text-xs">
+                    <time datetime={post.publishedDate} class="font-mono-tech text-slate-400">
+                      {post.publishedDate}
+                    </time>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-gold-300 transition-colors duration-200">
+                      <span>{t.sections.readMore}</span>
+                      <Icon name="arrow-right" class="w-3.5 h-3.5 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
                     </span>
                   </div>
-                  <h3 class="text-lg sm:text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-2.5 group-hover:text-gold-300 transition-colors duration-200">
-                    {post.title}
-                  </h3>
-                  <p class="text-sm text-slate-300/85 leading-relaxed line-clamp-3">
-                    {post.excerpt}
-                  </p>
-                </div>
-              </div>
+                </a>
+              ))}
+            </div>
+          </div>
 
-              <div class="px-2 mt-5 pt-4 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 flex items-center justify-between text-xs">
-                <time datetime={post.publishedDate} class="font-mono-tech text-slate-400">
-                  {post.publishedDate}
-                </time>
-                <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-gold-300 transition-colors duration-200">
-                  <span>{t.sections.readMore}</span>
-                  <Icon name="arrow-right" class="w-3.5 h-3.5 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
+          <!-- Bottom Spatial Control Bar: Expanding Gold Dots + Progress Rail + Counter + Mobile Arrows -->
+          {carouselPosts.length > 1 && (
+            <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.04] border border-white/10"
+                  role="tablist"
+                  aria-label={locale === 'pl' ? 'Slajdy artykułów' : 'Слайди публікацій'}
+                >
+                  {carouselPosts.map((_, idx) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      data-carousel-dot={idx}
+                      aria-selected={idx === 0 ? 'true' : 'false'}
+                      aria-label={`${locale === 'pl' ? 'Artykuł' : 'Публікація'} ${idx + 1}`}
+                      class:list={['blog-carousel-dot', idx === 0 && 'is-active']}
+                    />
+                  ))}
+                </div>
+
+                <span
+                  data-carousel-counter
+                  class="font-mono-tech text-[11px] tracking-[0.14em] text-slate-300/85"
+                >
+                  01 / {String(carouselPosts.length).padStart(2, '0')}
                 </span>
               </div>
-            </a>
-          ))}
-        </div>
+
+              <!-- Continuous Luminous Gold Progress Track -->
+              <div
+                class="hidden md:block flex-1 max-w-xs h-[3px] rounded-full bg-white/10 overflow-hidden"
+                aria-hidden="true"
+              >
+                <div
+                  data-carousel-progress
+                  class="h-full rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 shadow-[0_0_10px_rgba(240,206,126,0.75)] transition-[width] duration-150 ease-out"
+                  style={`width: ${Math.max(18, Math.round((1 / carouselPosts.length) * 100))}%;`}
+                />
+              </div>
+
+              <!-- Mobile Thumb Navigation Buttons -->
+              <div class="inline-flex sm:hidden items-center gap-2">
+                <button
+                  type="button"
+                  data-carousel-prev
+                  disabled
+                  aria-label={locale === 'pl' ? 'Poprzedni artykuł' : 'Попередня стаття'}
+                  class="blog-carousel-nav-btn !w-10 !h-10"
+                >
+                  <Icon name="arrow-right" class="w-3.5 h-3.5 rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  data-carousel-next
+                  aria-label={locale === 'pl' ? 'Następny artykuł' : 'Наступна стаття'}
+                  class="blog-carousel-nav-btn !w-10 !h-10"
+                >
+                  <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -658,69 +770,261 @@ const bentoSpans = [
     )}
 
     <script>
-      const faqCards = document.querySelectorAll<HTMLElement>('[data-faq-card]');
+      document.addEventListener('astro:page-load', () => {
+        // 1. FAQ Accordion Cards
+        const faqCards = document.querySelectorAll<HTMLElement>('[data-faq-card]');
 
-      const setCardState = (card: HTMLElement, open: boolean) => {
-        const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
-        const body = card.querySelector<HTMLElement>('[data-faq-body]');
-        const badge = card.querySelector<HTMLElement>('[data-faq-badge]');
-        const icon = card.querySelector<HTMLElement>('[data-faq-icon]');
-        if (!btn || !body || !badge || !icon) return;
+        const setCardState = (card: HTMLElement, open: boolean) => {
+          const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
+          const body = card.querySelector<HTMLElement>('[data-faq-body]');
+          const badge = card.querySelector<HTMLElement>('[data-faq-badge]');
+          const icon = card.querySelector<HTMLElement>('[data-faq-icon]');
+          if (!btn || !body || !badge || !icon) return;
 
-        btn.setAttribute('aria-expanded', String(open));
-        if (open) {
-          card.classList.add('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
-          body.classList.remove('grid-rows-[0fr]', 'opacity-0');
-          body.classList.add('grid-rows-[1fr]', 'opacity-100');
-          badge.classList.add('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
-          icon.classList.add('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
-        } else {
-          card.classList.remove('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
-          body.classList.add('grid-rows-[0fr]', 'opacity-0');
-          body.classList.remove('grid-rows-[1fr]', 'opacity-100');
-          badge.classList.remove('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
-          icon.classList.remove('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
-        }
-      };
-
-      faqCards.forEach((card) => {
-        const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
-        btn?.addEventListener('click', () => {
-          const isOpen = btn.getAttribute('aria-expanded') === 'true';
-          faqCards.forEach((other) => {
-            if (other !== card) setCardState(other, false);
-          });
-          setCardState(card, !isOpen);
-        });
-      });
-
-      const portraitCard = document.querySelector<HTMLElement>('[data-portrait-card]');
-      if (portraitCard) {
-        const setPortraitOpen = (open: boolean) => {
-          portraitCard.classList.toggle('is-open', open);
-          portraitCard.setAttribute('aria-expanded', String(open));
+          btn.setAttribute('aria-expanded', String(open));
+          if (open) {
+            card.classList.add('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
+            body.classList.remove('grid-rows-[0fr]', 'opacity-0');
+            body.classList.add('grid-rows-[1fr]', 'opacity-100');
+            badge.classList.add('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+            icon.classList.add('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          } else {
+            card.classList.remove('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.20)]');
+            body.classList.add('grid-rows-[0fr]', 'opacity-0');
+            body.classList.remove('grid-rows-[1fr]', 'opacity-100');
+            badge.classList.remove('!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+            icon.classList.remove('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          }
         };
 
-        portraitCard.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isOpen = portraitCard.classList.contains('is-open');
-          setPortraitOpen(!isOpen);
+        faqCards.forEach((card) => {
+          if (card.dataset.faqBound === '1') return;
+          card.dataset.faqBound = '1';
+          const btn = card.querySelector<HTMLButtonElement>('.faq-bento-trigger');
+          btn?.addEventListener('click', () => {
+            const isOpen = btn.getAttribute('aria-expanded') === 'true';
+            faqCards.forEach((other) => {
+              if (other !== card) setCardState(other, false);
+            });
+            setCardState(card, !isOpen);
+          });
         });
 
-        portraitCard.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
+        // 2. Attorney Portrait Reveal Plate
+        const portraitCard = document.querySelector<HTMLElement>('[data-portrait-card]');
+        if (portraitCard && portraitCard.dataset.portraitBound !== '1') {
+          portraitCard.dataset.portraitBound = '1';
+          const setPortraitOpen = (open: boolean) => {
+            portraitCard.classList.toggle('is-open', open);
+            portraitCard.setAttribute('aria-expanded', String(open));
+          };
+
+          portraitCard.addEventListener('click', (e) => {
+            e.stopPropagation();
             const isOpen = portraitCard.classList.contains('is-open');
             setPortraitOpen(!isOpen);
-          }
-        });
+          });
 
-        document.addEventListener('click', (e) => {
-          if (!portraitCard.contains(e.target as Node) && portraitCard.classList.contains('is-open')) {
-            setPortraitOpen(false);
+          portraitCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              const isOpen = portraitCard.classList.contains('is-open');
+              setPortraitOpen(!isOpen);
+            }
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!portraitCard.contains(e.target as Node) && portraitCard.classList.contains('is-open')) {
+              setPortraitOpen(false);
+            }
+          });
+        }
+
+        // 3. Spatial Glass Blog Carousel (Arrows + Trackpad/Touch + Mouse Drag + Dots + Progress)
+        const carouselRoot = document.querySelector<HTMLElement>('[data-blog-carousel]');
+        if (carouselRoot && carouselRoot.dataset.carouselBound !== '1') {
+          carouselRoot.dataset.carouselBound = '1';
+
+          const viewport = carouselRoot.querySelector<HTMLElement>('[data-carousel-viewport]');
+          const track = carouselRoot.querySelector<HTMLElement>('[data-carousel-track]');
+          const slides = Array.from(carouselRoot.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+          const prevBtns = Array.from(carouselRoot.querySelectorAll<HTMLButtonElement>('[data-carousel-prev]'));
+          const nextBtns = Array.from(carouselRoot.querySelectorAll<HTMLButtonElement>('[data-carousel-next]'));
+          const dots = Array.from(carouselRoot.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
+          const counterEl = carouselRoot.querySelector<HTMLElement>('[data-carousel-counter]');
+          const progressEl = carouselRoot.querySelector<HTMLElement>('[data-carousel-progress]');
+
+          if (track && slides.length > 0) {
+            const pad2 = (n: number) => String(n).padStart(2, '0');
+            let stops: number[] = [0];
+
+            const computeStops = () => {
+              const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+              if (maxScroll <= 6) {
+                stops = [0];
+                return;
+              }
+              const list: number[] = [];
+              for (const slide of slides) {
+                const raw = slide.offsetLeft - slides[0].offsetLeft;
+                const pos = Math.min(maxScroll, Math.max(0, raw));
+                if (list.length === 0 || pos - list[list.length - 1] > 12) {
+                  list.push(pos);
+                }
+              }
+              if (maxScroll - list[list.length - 1] > 12) {
+                list.push(maxScroll);
+              } else {
+                list[list.length - 1] = maxScroll;
+              }
+              stops = list;
+            };
+
+            const getActiveStopIdx = () => {
+              const sl = track.scrollLeft;
+              let bestIdx = 0;
+              let bestDist = Infinity;
+              stops.forEach((pos, i) => {
+                const d = Math.abs(sl - pos);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestIdx = i;
+                }
+              });
+              return bestIdx;
+            };
+
+            const syncCarouselUI = () => {
+              computeStops();
+              const stopCount = stops.length;
+              const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+              const sl = track.scrollLeft;
+              const atStart = sl <= 6;
+              const atEnd = sl >= maxScroll - 6;
+
+              prevBtns.forEach((b) => (b.disabled = atStart));
+              nextBtns.forEach((b) => (b.disabled = atEnd));
+
+              if (viewport) {
+                if (maxScroll <= 6) {
+                  viewport.removeAttribute('data-mask');
+                } else if (atStart) {
+                  viewport.setAttribute('data-mask', 'right');
+                } else if (atEnd) {
+                  viewport.setAttribute('data-mask', 'left');
+                } else {
+                  viewport.setAttribute('data-mask', 'both');
+                }
+              }
+
+              const activeStop = getActiveStopIdx();
+
+              dots.forEach((dot, idx) => {
+                const visible = idx < stopCount;
+                dot.style.display = visible ? '' : 'none';
+                const active = idx === activeStop;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-selected', active ? 'true' : 'false');
+              });
+
+              if (counterEl) {
+                counterEl.textContent = `${pad2(activeStop + 1)} / ${pad2(stopCount)}`;
+              }
+
+              if (progressEl) {
+                const minPct = Math.max(18, Math.round((1 / stopCount) * 100));
+                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, sl / maxScroll)) : 1;
+                const pct = Math.round(minPct + ratio * (100 - minPct));
+                progressEl.style.width = `${pct}%`;
+              }
+            };
+
+            const scrollToStop = (stopIdx: number) => {
+              computeStops();
+              const clamped = Math.min(stops.length - 1, Math.max(0, stopIdx));
+              track.scrollTo({ left: stops[clamped], behavior: 'smooth' });
+            };
+
+            const stepBy = (dir: -1 | 1) => {
+              computeStops();
+              scrollToStop(getActiveStopIdx() + dir);
+            };
+
+            prevBtns.forEach((b) => b.addEventListener('click', () => stepBy(-1)));
+            nextBtns.forEach((b) => b.addEventListener('click', () => stepBy(1)));
+            dots.forEach((dot, idx) =>
+              dot.addEventListener('click', () => scrollToStop(idx))
+            );
+
+            let rafId = 0;
+            track.addEventListener(
+              'scroll',
+              () => {
+                if (rafId) return;
+                rafId = window.requestAnimationFrame(() => {
+                  syncCarouselUI();
+                  rafId = 0;
+                });
+              },
+              { passive: true }
+            );
+
+            window.addEventListener('resize', syncCarouselUI, { passive: true });
+
+            // Desktop mouse drag-to-scroll with click-vs-drag guard
+            let isPointerDown = false;
+            let didDrag = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+
+            track.addEventListener('mousedown', (e) => {
+              if (e.button !== 0) return;
+              isPointerDown = true;
+              didDrag = false;
+              startX = e.pageX;
+              startScrollLeft = track.scrollLeft;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+              if (!isPointerDown) return;
+              const dx = e.pageX - startX;
+              if (!didDrag && Math.abs(dx) > 6) {
+                didDrag = true;
+                track.classList.add('is-dragging');
+              }
+              if (didDrag) {
+                track.scrollLeft = startScrollLeft - dx;
+              }
+            });
+
+            const endDrag = () => {
+              if (!isPointerDown) return;
+              isPointerDown = false;
+              if (didDrag) {
+                track.classList.remove('is-dragging');
+                scrollToStop(getActiveStopIdx());
+                setTimeout(() => {
+                  didDrag = false;
+                }, 60);
+              }
+            };
+
+            window.addEventListener('mouseup', endDrag);
+            track.addEventListener(
+              'click',
+              (e) => {
+                if (didDrag) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              },
+              { capture: true }
+            );
+
+            syncCarouselUI();
           }
-        });
-      }
+        }
+      });
     </script>
 
   <!-- CONTACT & LEAD FORM -->

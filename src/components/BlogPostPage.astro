@@ -55,6 +55,44 @@ const telegramShare = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTi
 const whatsappShare = `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`;
 const facebookShare = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
 const hasToc = post.toc && post.toc.length > 0;
+
+const coverFit = post.coverFit || 'auto';
+const coverPos = post.coverObjectPosition || '50% 50%';
+const coverPostSize = post.coverPostSize || 'full';
+const coverPostAlign = post.coverPostAlign || 'center';
+const useContainOnPost =
+  coverFit === 'contain' ||
+  (coverFit === 'auto' &&
+    typeof post.coverAspectRatio === 'number' &&
+    post.coverAspectRatio < 1.25);
+
+const coverSizeClassMap: Record<string, string> = {
+  full: 'w-full',
+  wide: 'max-w-[760px]',
+  medium: 'max-w-[520px]',
+  small: 'max-w-[340px]',
+};
+const coverAlignClassMap: Record<string, string> = {
+  left: 'mr-auto ml-0',
+  center: 'mx-auto',
+  right: 'ml-auto mr-0',
+};
+const coverWrapperClasses = [
+  'mb-6 bento-glass rounded-3xl p-2.5',
+  coverSizeClassMap[coverPostSize] || 'w-full',
+  coverPostSize !== 'full'
+    ? coverAlignClassMap[coverPostAlign] || 'mx-auto'
+    : '',
+]
+  .filter(Boolean)
+  .join(' ');
+
+// Keep flag/emoji glyphs out of background-clip:text so they render in color, not white
+const emojiRe = /((?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}\uFE0F?)+\s*)/gu;
+const titleParts = post.title
+  .split(emojiRe)
+  .filter(Boolean)
+  .map((text) => ({ text, emoji: new RegExp(emojiRe.source, 'u').test(text) && !/[\p{L}\p{N}]/u.test(text) }));
 ---
 
 <BaseLayout
@@ -115,6 +153,8 @@ const hasToc = post.toc && post.toc.length > 0;
           {post.translationSlug && (
             <a
               href={alternateUrl}
+              data-lang-switch
+              data-astro-prefetch="hover"
               class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill-dark hover:border-gold-400/45 text-slate-200 hover:text-gold-300 font-medium transition-colors"
             >
               <span>{locale === 'pl' ? '🇺🇦 Читати українською' : '🇵🇱 Czytaj po polsku'}</span>
@@ -123,7 +163,13 @@ const hasToc = post.toc && post.toc.length > 0;
         </div>
 
         <h1 class="text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold text-metallic leading-[1.1] tracking-[-0.035em] text-balance">
-          {post.title}
+          {titleParts.map((part) =>
+            part.emoji ? (
+              <span class="emoji-solid">{part.text}</span>
+            ) : (
+              part.text
+            )
+          )}
         </h1>
 
         <p class="mt-4 text-base sm:text-lg text-slate-300/90 leading-relaxed">
@@ -172,24 +218,36 @@ const hasToc = post.toc && post.toc.length > 0;
             </details>
           )}
 
-          {post.coverImageUrl && (
-            <div class="mb-6 bento-glass rounded-3xl p-2.5">
-              {typeof post.coverAspectRatio === 'number' && post.coverAspectRatio < 1.25 ? (
-                <div class="relative overflow-hidden rounded-2xl border border-white/12 bg-[#0B1426] py-6 px-4 flex items-center justify-center">
+          {post.coverImageUrl && coverPostSize !== 'hide' && (
+            <div class={coverWrapperClasses}>
+              {useContainOnPost ? (
+                <div class="relative overflow-hidden rounded-2xl border border-white/14 bg-[#0B1426] py-5 px-4 sm:py-6 sm:px-6 flex items-center justify-center">
                   <img
                     src={post.coverImageUrl}
                     alt=""
                     aria-hidden="true"
                     loading="eager"
                     decoding="async"
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl opacity-40 saturate-125"
+                    class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover scale-[1.75] blur-3xl saturate-[1.65] opacity-90"
+                  />
+                  <img
+                    src={post.coverImageUrl}
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    decoding="async"
+                    class="pointer-events-none select-none absolute inset-0 w-full h-full object-fill scale-[1.28] blur-2xl saturate-[1.35] opacity-85"
+                  />
+                  <div
+                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(85%_65%_at_50%_0%,rgba(255,255,255,0.16)_0%,transparent_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]"
+                    aria-hidden="true"
                   />
                   <img
                     src={post.coverImageUrl}
                     alt={post.coverImageAlt || post.title}
                     loading="eager"
                     decoding="async"
-                    class="relative z-10 max-h-[480px] w-auto max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-white/15"
+                    class="relative z-10 max-h-[500px] w-auto max-w-full rounded-xl object-contain shadow-[0_18px_42px_-10px_rgba(3,8,20,0.65)] ring-1 ring-white/22"
                   />
                 </div>
               ) : (
@@ -199,7 +257,8 @@ const hasToc = post.toc && post.toc.length > 0;
                     alt={post.coverImageAlt || post.title}
                     loading="eager"
                     decoding="async"
-                    class="w-full h-auto max-h-[520px] object-cover"
+                    style={`object-position: ${coverPos};`}
+                    class="w-full aspect-[16/10] max-h-[520px] object-cover"
                   />
                 </div>
               )}
@@ -445,6 +504,8 @@ const hasToc = post.toc && post.toc.length > 0;
                     category={rel.category}
                     coverImageUrl={rel.coverImageUrl}
                     coverAspectRatio={rel.coverAspectRatio}
+                    coverFit={rel.coverFit}
+                    coverPosition={rel.coverObjectPosition}
                     alt={rel.coverImageAlt || rel.title}
                     locale={locale}
                   />
