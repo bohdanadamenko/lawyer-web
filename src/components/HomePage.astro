@@ -25,16 +25,6 @@ const servicesBasePath = locale === 'pl' ? '/pl/uslugi' : '/posluhy';
 const blogBasePath = localizedPath(locale, '/blog');
 const carouselPosts = posts.slice(0, 12);
 const hasDesktopPeek = carouselPosts.length > 3;
-
-// Asymmetric 12-column Bento pattern: (7 + 5), (5 + 7), (6 + 6)
-const bentoSpans = [
-  'lg:col-span-7',
-  'lg:col-span-5',
-  'lg:col-span-5',
-  'lg:col-span-7',
-  'lg:col-span-6',
-  'lg:col-span-6',
-];
 ---
 
 <BaseLayout locale={locale} faqSchema={faqItems}>
@@ -407,63 +397,89 @@ const bentoSpans = [
           </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 items-stretch">
-          {services.map((service, idx) => {
-            const spanClass = bentoSpans[idx % bentoSpans.length];
-            return (
-              <a
-                href={`${servicesBasePath}/${service.slug}`}
-                class:list={[
-                  'reveal-up group bento-glass bento-glass-gold rounded-3xl p-7 sm:p-8 h-full flex flex-col justify-between cursor-pointer',
-                  spanClass,
-                ]}
+        <!-- Compact Expandable Services Accordion Grid (2 cols desktop, 1 col mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-start">
+          {services.map((service, idx) => (
+            <div
+              data-service-card
+              class="reveal-up group bento-glass bento-glass-gold rounded-2xl sm:rounded-3xl overflow-hidden transition-[border-color,box-shadow] duration-300"
+            >
+              <button
+                type="button"
+                aria-expanded="false"
+                class="service-accordion-trigger w-full px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3.5 text-left cursor-pointer"
               >
-                <div>
-                  <div class="flex items-center justify-between gap-3 mb-6">
-                    <div class="flex items-center gap-3">
-                      <div class="w-11 h-11 rounded-2xl bg-gold-400/12 border border-gold-400/25 text-gold-400 group-hover:bg-gold-400/22 group-hover:border-gold-400/50 group-hover:text-gold-300 flex items-center justify-center transition-colors duration-200">
-                        <Icon name={service.icon} class="w-5 h-5" />
-                      </div>
-                      <span class="font-mono-tech text-xs text-slate-400 group-hover:text-gold-300 transition-colors duration-200">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div
+                    data-service-badge
+                    class="w-10 h-10 rounded-xl bg-gold-400/12 border border-gold-400/25 text-gold-400 group-hover:bg-gold-400/20 group-hover:border-gold-400/45 flex items-center justify-center shrink-0 transition-colors duration-200"
+                  >
+                    <Icon name={service.icon} class="w-4.5 h-4.5" />
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="font-mono-tech text-[10px] tracking-[0.14em] text-gold-400/85 font-semibold">
                         0{idx + 1}
                       </span>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                      <span class="text-[11px] font-medium px-3 py-1 rounded-full glass-pill-dark text-slate-200 group-hover:border-gold-400/35">
-                        {t.categories[service.category as keyof typeof t.categories]}
-                      </span>
-                      <span class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/12 text-slate-300 group-hover:bg-gold-400/20 group-hover:border-gold-400/50 group-hover:text-gold-300 flex items-center justify-center transition-colors duration-200 shrink-0">
-                        <Icon name="arrow-right" class="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
+                      <span class="text-[10.5px] font-medium text-slate-400 truncate">
+                        • {t.categories[service.category as keyof typeof t.categories]}
                       </span>
                     </div>
+                    <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-gold-300 tracking-[-0.02em] leading-snug transition-colors duration-200">
+                      {service.title}
+                    </h3>
                   </div>
-
-                  <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-gold-300 tracking-[-0.025em] leading-snug mb-3 transition-colors duration-200">
-                    {service.title}
-                  </h3>
-
-                  <p class="text-sm sm:text-[15px] text-slate-300/85 leading-relaxed mb-6">
-                    {service.shortDescription}
-                  </p>
                 </div>
 
-                <!-- Uniform 2-item aligned footer across every row so divider lines match horizontally -->
-                {service.highlights && service.highlights.length > 0 && (
-                  <div class="mt-auto pt-5 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {service.highlights.slice(0, 2).map((point) => (
-                      <div class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
-                        <span class="w-4 h-4 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
-                          <Icon name="check" class="w-2.5 h-2.5" />
-                        </span>
-                        <span class="line-clamp-2">{point}</span>
+                <span
+                  data-service-icon
+                  class="w-9 h-9 rounded-full bg-white/[0.06] border border-white/14 text-slate-300 group-hover:border-gold-400/45 group-hover:text-gold-300 flex items-center justify-center shrink-0 transition-[transform,background-color,border-color,color] duration-300"
+                  aria-hidden="true"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </span>
+              </button>
+
+              <div
+                data-service-body
+                class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <div class="overflow-hidden">
+                  <div class="px-5 pb-5 sm:px-6 sm:pb-6 pt-1 border-t border-white/[0.08] space-y-4">
+                    <p class="pt-3 text-sm text-slate-300/90 leading-relaxed">
+                      {service.shortDescription}
+                    </p>
+
+                    {service.highlights && service.highlights.length > 0 && (
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {service.highlights.slice(0, 2).map((point) => (
+                          <div class="flex items-start gap-2 text-xs text-slate-200/90 leading-relaxed">
+                            <span class="w-4 h-4 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon name="check" class="w-2.5 h-2.5" />
+                            </span>
+                            <span>{point}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
+
+                    <div class="pt-1">
+                      <a
+                        href={`${servicesBasePath}/${service.slug}`}
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full btn-glass hover:border-gold-400/50 hover:text-gold-300 text-xs font-semibold"
+                      >
+                        <span>{locale === 'pl' ? 'Szczegóły usługi' : 'Детальніше про послугу'}</span>
+                        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                      </a>
+                    </div>
                   </div>
-                )}
-              </a>
-            );
-          })}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
         </div>
       </div>
@@ -748,6 +764,44 @@ const bentoSpans = [
 
     <script>
       document.addEventListener('astro:page-load', () => {
+        // 0. Compact Services Accordion Cards
+        const serviceCards = document.querySelectorAll<HTMLElement>('[data-service-card]');
+        const setServiceState = (card: HTMLElement, open: boolean) => {
+          const btn = card.querySelector<HTMLButtonElement>('.service-accordion-trigger');
+          const body = card.querySelector<HTMLElement>('[data-service-body]');
+          const badge = card.querySelector<HTMLElement>('[data-service-badge]');
+          const icon = card.querySelector<HTMLElement>('[data-service-icon]');
+          if (!btn || !body || !badge || !icon) return;
+
+          btn.setAttribute('aria-expanded', String(open));
+          if (open) {
+            card.classList.add('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.22)]');
+            body.classList.remove('grid-rows-[0fr]', 'opacity-0');
+            body.classList.add('grid-rows-[1fr]', 'opacity-100');
+            badge.classList.add('!bg-gold-400/22', '!border-gold-400/50', '!text-gold-300');
+            icon.classList.add('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          } else {
+            card.classList.remove('!border-gold-400/45', 'shadow-[0_0_32px_-10px_rgba(240,206,126,0.22)]');
+            body.classList.add('grid-rows-[0fr]', 'opacity-0');
+            body.classList.remove('grid-rows-[1fr]', 'opacity-100');
+            badge.classList.remove('!bg-gold-400/22', '!border-gold-400/50', '!text-gold-300');
+            icon.classList.remove('rotate-45', '!bg-gold-400/20', '!border-gold-400/50', '!text-gold-300');
+          }
+        };
+
+        serviceCards.forEach((card) => {
+          if (card.dataset.serviceBound === '1') return;
+          card.dataset.serviceBound = '1';
+          const btn = card.querySelector<HTMLButtonElement>('.service-accordion-trigger');
+          btn?.addEventListener('click', () => {
+            const isOpen = btn.getAttribute('aria-expanded') === 'true';
+            serviceCards.forEach((other) => {
+              if (other !== card) setServiceState(other, false);
+            });
+            setServiceState(card, !isOpen);
+          });
+        });
+
         // 1. FAQ Accordion Cards
         const faqCards = document.querySelectorAll<HTMLElement>('[data-faq-card]');
 
