@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import BlogCover from './BlogCover.astro';
 import ContactSection from './ContactSection.astro';
-import { ui, localizedPath, type Locale } from '../i18n/ui';
+import { ui, localizedPath, formatPublishedDate, type Locale } from '../i18n/ui';
 import { getSiteSettings, getServices, getPosts, getFaq } from '../lib/content';
 
 interface Props {
@@ -541,7 +541,7 @@ const bentoSpans = [
                   data-carousel-slide={idx}
                   draggable="false"
                   class:list={[
-                    'blog-carousel-slide reveal-up group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer',
+                    'blog-carousel-slide group bento-glass bento-glass-gold rounded-3xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer',
                     hasDesktopPeek
                       ? 'w-[84%] sm:w-[45%] lg:w-[30.6%]'
                       : 'w-[84%] sm:w-[46%] lg:w-[calc((100%-3rem)/3)]',
@@ -551,6 +551,7 @@ const bentoSpans = [
                     <BlogCover
                       category={post.category}
                       coverImageUrl={post.coverImageUrl}
+                      coverAmbientUrl={post.coverAmbientUrl}
                       coverAspectRatio={post.coverAspectRatio}
                       coverFit={post.coverFit}
                       coverPosition={post.coverObjectPosition}
@@ -563,9 +564,6 @@ const bentoSpans = [
                         <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full group-hover:border-gold-400/35">
                           {t.categories[post.category as keyof typeof t.categories] || post.category}
                         </span>
-                        <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
-                          {post.readingTime} {t.sections.minRead}
-                        </span>
                       </div>
                       <h3 class="text-lg sm:text-xl font-bold text-white leading-snug tracking-[-0.02em] mb-2.5 group-hover:text-gold-300 transition-colors duration-200">
                         {post.title}
@@ -577,8 +575,8 @@ const bentoSpans = [
                   </div>
 
                   <div class="px-2 mt-5 pt-4 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 flex items-center justify-between text-xs">
-                    <time datetime={post.publishedDate} class="font-mono-tech text-slate-400">
-                      {post.publishedDate}
+                    <time datetime={post.publishedDate} class="font-medium text-slate-400">
+                      {formatPublishedDate(post.publishedDate, locale)}
                     </time>
                     <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-gold-300 transition-colors duration-200">
                       <span>{t.sections.readMore}</span>
@@ -626,8 +624,8 @@ const bentoSpans = [
               >
                 <div
                   data-carousel-progress
-                  class="h-full rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 shadow-[0_0_10px_rgba(240,206,126,0.75)] transition-[width] duration-150 ease-out"
-                  style={`width: ${Math.max(18, Math.round((1 / carouselPosts.length) * 100))}%;`}
+                  class="h-full w-full origin-left rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 shadow-[0_0_10px_rgba(240,206,126,0.75)] will-change-transform"
+                  style={`transform: scaleX(${Math.max(0.18, 1 / carouselPosts.length)});`}
                 />
               </div>
 
@@ -857,96 +855,107 @@ const bentoSpans = [
           if (track && slides.length > 0) {
             const pad2 = (n: number) => String(n).padStart(2, '0');
             let stops: number[] = [0];
+            let cachedMaxScroll = 0;
+            let lastActiveStop = -1;
+            let lastMask = '';
+            let lastAtStart: boolean | null = null;
+            let lastAtEnd: boolean | null = null;
 
             const computeStops = () => {
-              const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-              if (maxScroll <= 6) {
+              cachedMaxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+              if (cachedMaxScroll <= 6) {
                 stops = [0];
-                return;
-              }
-              const list: number[] = [];
-              for (const slide of slides) {
-                const raw = slide.offsetLeft - slides[0].offsetLeft;
-                const pos = Math.min(maxScroll, Math.max(0, raw));
-                if (list.length === 0 || pos - list[list.length - 1] > 12) {
-                  list.push(pos);
-                }
-              }
-              if (maxScroll - list[list.length - 1] > 12) {
-                list.push(maxScroll);
               } else {
-                list[list.length - 1] = maxScroll;
+                const list: number[] = [];
+                const firstLeft = slides[0].offsetLeft;
+                for (const slide of slides) {
+                  const pos = Math.min(cachedMaxScroll, Math.max(0, slide.offsetLeft - firstLeft));
+                  if (list.length === 0 || pos - list[list.length - 1] > 12) {
+                    list.push(pos);
+                  }
+                }
+                if (cachedMaxScroll - list[list.length - 1] > 12) {
+                  list.push(cachedMaxScroll);
+                } else {
+                  list[list.length - 1] = cachedMaxScroll;
+                }
+                stops = list;
               }
-              stops = list;
+
+              const stopCount = stops.length;
+              dots.forEach((dot, idx) => {
+                dot.style.display = idx < stopCount ? '' : 'none';
+              });
+              lastActiveStop = -1;
             };
 
             const getActiveStopIdx = () => {
               const sl = track.scrollLeft;
               let bestIdx = 0;
               let bestDist = Infinity;
-              stops.forEach((pos, i) => {
-                const d = Math.abs(sl - pos);
+              for (let i = 0; i < stops.length; i++) {
+                const d = Math.abs(sl - stops[i]);
                 if (d < bestDist) {
                   bestDist = d;
                   bestIdx = i;
                 }
-              });
+              }
               return bestIdx;
             };
 
             const syncCarouselUI = () => {
-              computeStops();
               const stopCount = stops.length;
-              const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
               const sl = track.scrollLeft;
               const atStart = sl <= 6;
-              const atEnd = sl >= maxScroll - 6;
+              const atEnd = sl >= cachedMaxScroll - 6;
 
-              prevBtns.forEach((b) => (b.disabled = atStart));
-              nextBtns.forEach((b) => (b.disabled = atEnd));
+              if (atStart !== lastAtStart) {
+                lastAtStart = atStart;
+                prevBtns.forEach((b) => (b.disabled = atStart));
+              }
+              if (atEnd !== lastAtEnd) {
+                lastAtEnd = atEnd;
+                nextBtns.forEach((b) => (b.disabled = atEnd));
+              }
 
               if (viewport) {
-                if (maxScroll <= 6) {
-                  viewport.removeAttribute('data-mask');
-                } else if (atStart) {
-                  viewport.setAttribute('data-mask', 'right');
-                } else if (atEnd) {
-                  viewport.setAttribute('data-mask', 'left');
-                } else {
-                  viewport.setAttribute('data-mask', 'both');
+                const nextMask =
+                  cachedMaxScroll <= 6 ? '' : atStart ? 'right' : atEnd ? 'left' : 'both';
+                if (nextMask !== lastMask) {
+                  lastMask = nextMask;
+                  if (nextMask) viewport.setAttribute('data-mask', nextMask);
+                  else viewport.removeAttribute('data-mask');
                 }
               }
 
               const activeStop = getActiveStopIdx();
-
-              dots.forEach((dot, idx) => {
-                const visible = idx < stopCount;
-                dot.style.display = visible ? '' : 'none';
-                const active = idx === activeStop;
-                dot.classList.toggle('is-active', active);
-                dot.setAttribute('aria-selected', active ? 'true' : 'false');
-              });
-
-              if (counterEl) {
-                counterEl.textContent = `${pad2(activeStop + 1)} / ${pad2(stopCount)}`;
+              if (activeStop !== lastActiveStop) {
+                lastActiveStop = activeStop;
+                dots.forEach((dot, idx) => {
+                  const active = idx === activeStop;
+                  dot.classList.toggle('is-active', active);
+                  dot.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                if (counterEl) {
+                  counterEl.textContent = `${pad2(activeStop + 1)} / ${pad2(stopCount)}`;
+                }
               }
 
               if (progressEl) {
-                const minPct = Math.max(18, Math.round((1 / stopCount) * 100));
-                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, sl / maxScroll)) : 1;
-                const pct = Math.round(minPct + ratio * (100 - minPct));
-                progressEl.style.width = `${pct}%`;
+                const minScale = Math.max(0.18, 1 / stopCount);
+                const ratio =
+                  cachedMaxScroll > 0 ? Math.min(1, Math.max(0, sl / cachedMaxScroll)) : 1;
+                const scale = minScale + ratio * (1 - minScale);
+                progressEl.style.transform = `scaleX(${scale.toFixed(4)})`;
               }
             };
 
             const scrollToStop = (stopIdx: number) => {
-              computeStops();
               const clamped = Math.min(stops.length - 1, Math.max(0, stopIdx));
               track.scrollTo({ left: stops[clamped], behavior: 'smooth' });
             };
 
             const stepBy = (dir: -1 | 1) => {
-              computeStops();
               scrollToStop(getActiveStopIdx() + dir);
             };
 
@@ -969,58 +978,72 @@ const bentoSpans = [
               { passive: true }
             );
 
-            window.addEventListener('resize', syncCarouselUI, { passive: true });
-
-            // Desktop mouse drag-to-scroll with click-vs-drag guard
-            let isPointerDown = false;
-            let didDrag = false;
-            let startX = 0;
-            let startScrollLeft = 0;
-
-            track.addEventListener('mousedown', (e) => {
-              if (e.button !== 0) return;
-              isPointerDown = true;
-              didDrag = false;
-              startX = e.pageX;
-              startScrollLeft = track.scrollLeft;
-            });
-
-            window.addEventListener('mousemove', (e) => {
-              if (!isPointerDown) return;
-              const dx = e.pageX - startX;
-              if (!didDrag && Math.abs(dx) > 6) {
-                didDrag = true;
-                track.classList.add('is-dragging');
-              }
-              if (didDrag) {
-                track.scrollLeft = startScrollLeft - dx;
-              }
-            });
-
-            const endDrag = () => {
-              if (!isPointerDown) return;
-              isPointerDown = false;
-              if (didDrag) {
-                track.classList.remove('is-dragging');
-                scrollToStop(getActiveStopIdx());
-                setTimeout(() => {
-                  didDrag = false;
-                }, 60);
-              }
-            };
-
-            window.addEventListener('mouseup', endDrag);
-            track.addEventListener(
-              'click',
-              (e) => {
-                if (didDrag) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }
+            let resizeTimer = 0;
+            window.addEventListener(
+              'resize',
+              () => {
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(() => {
+                  computeStops();
+                  syncCarouselUI();
+                }, 120);
               },
-              { capture: true }
+              { passive: true }
             );
 
+            // Desktop fine-pointer mouse drag-to-scroll only
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+              let isPointerDown = false;
+              let didDrag = false;
+              let startX = 0;
+              let startScrollLeft = 0;
+
+              track.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isPointerDown = true;
+                didDrag = false;
+                startX = e.pageX;
+                startScrollLeft = track.scrollLeft;
+              });
+
+              window.addEventListener('mousemove', (e) => {
+                if (!isPointerDown) return;
+                const dx = e.pageX - startX;
+                if (!didDrag && Math.abs(dx) > 6) {
+                  didDrag = true;
+                  track.classList.add('is-dragging');
+                }
+                if (didDrag) {
+                  track.scrollLeft = startScrollLeft - dx;
+                }
+              });
+
+              const endDrag = () => {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                if (didDrag) {
+                  track.classList.remove('is-dragging');
+                  scrollToStop(getActiveStopIdx());
+                  setTimeout(() => {
+                    didDrag = false;
+                  }, 60);
+                }
+              };
+
+              window.addEventListener('mouseup', endDrag);
+              track.addEventListener(
+                'click',
+                (e) => {
+                  if (didDrag) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                },
+                { capture: true }
+              );
+            }
+
+            computeStops();
             syncCarouselUI();
           }
         }

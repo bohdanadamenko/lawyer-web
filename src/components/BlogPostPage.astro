@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import BlogCover from './BlogCover.astro';
 import ContactSection from './ContactSection.astro';
-import { ui, localizedPath, type Locale } from '../i18n/ui';
+import { ui, localizedPath, formatPublishedDate, type Locale } from '../i18n/ui';
 import { getSiteSettings, getPosts, getServices, type PostWithHtml } from '../lib/content';
 
 interface Props {
@@ -143,13 +143,9 @@ const titleParts = post.title
             {t.categories[post.category as keyof typeof t.categories] ||
               post.category}
           </span>
-          <time datetime={post.publishedDate} class="font-mono-tech">
-            {post.publishedDate}
+          <time datetime={post.publishedDate} class="font-medium text-slate-300">
+            {formatPublishedDate(post.publishedDate, locale)}
           </time>
-          <span>•</span>
-          <span class="font-mono-tech">
-            {post.readingTime} {t.sections.minRead}
-          </span>
           {post.translationSlug && (
             <a
               href={alternateUrl}
@@ -503,6 +499,7 @@ const titleParts = post.title
                   <BlogCover
                     category={rel.category}
                     coverImageUrl={rel.coverImageUrl}
+                    coverAmbientUrl={rel.coverAmbientUrl}
                     coverAspectRatio={rel.coverAspectRatio}
                     coverFit={rel.coverFit}
                     coverPosition={rel.coverObjectPosition}
@@ -514,9 +511,6 @@ const titleParts = post.title
                       <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full">
                         {t.categories[rel.category as keyof typeof t.categories] ||
                           rel.category}
-                      </span>
-                      <span class="font-mono-tech text-[11px] text-slate-400">
-                        {rel.readingTime} {t.sections.minRead}
                       </span>
                     </div>
                     <h3 class="text-lg font-bold text-white group-hover:text-gold-300 leading-snug transition-colors">

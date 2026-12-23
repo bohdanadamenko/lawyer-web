@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import BlogCover from './BlogCover.astro';
 import ContactSection from './ContactSection.astro';
-import { ui, localizedPath, type Locale } from '../i18n/ui';
+import { ui, localizedPath, formatPublishedDate, type Locale } from '../i18n/ui';
 import { getSiteSettings, getPosts } from '../lib/content';
 
 interface Props {
@@ -127,6 +127,7 @@ const categoryKeys = Array.from(new Set(posts.map((p) => p.category)));
                 <BlogCover
                   category={post.category}
                   coverImageUrl={post.coverImageUrl}
+                  coverAmbientUrl={post.coverAmbientUrl}
                   coverAspectRatio={post.coverAspectRatio}
                   coverFit={post.coverFit}
                   coverPosition={post.coverObjectPosition}
@@ -138,9 +139,6 @@ const categoryKeys = Array.from(new Set(posts.map((p) => p.category)));
                   <div class="flex items-center justify-between gap-2 text-xs mb-3.5">
                     <span class="font-medium text-gold-300 glass-pill-dark px-3 py-1 rounded-full group-hover:border-gold-400/35">
                       {t.categories[post.category as keyof typeof t.categories] || post.category}
-                    </span>
-                    <span class="font-mono-tech text-[11px] text-slate-300/80 shrink-0">
-                      {post.readingTime} {t.sections.minRead}
                     </span>
                   </div>
 
@@ -155,8 +153,8 @@ const categoryKeys = Array.from(new Set(posts.map((p) => p.category)));
               </div>
 
               <div class="px-2 mt-5 pt-4 border-t border-white/10 group-hover:border-gold-400/20 transition-colors duration-200 flex items-center justify-between text-xs">
-                <time datetime={post.publishedDate} class="font-mono-tech text-slate-400">
-                  {post.publishedDate}
+                <time datetime={post.publishedDate} class="font-medium text-slate-400">
+                  {formatPublishedDate(post.publishedDate, locale)}
                 </time>
                 <span class="inline-flex items-center gap-1.5 font-semibold text-white group-hover:text-gold-300 transition-colors duration-200">
                   <span>{t.sections.readMore}</span>

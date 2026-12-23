@@ -17,6 +17,49 @@ export function localizedPath(locale: Locale, path: string = '/'): string {
   return clean === '/' ? '/pl' : `/pl${clean}`;
 }
 
+const MONTHS_GENITIVE: Record<Locale, string[]> = {
+  uk: [
+    'січня',
+    'лютого',
+    'березня',
+    'квітня',
+    'травня',
+    'червня',
+    'липня',
+    'серпня',
+    'вересня',
+    'жовтня',
+    'листопада',
+    'грудня',
+  ],
+  pl: [
+    'stycznia',
+    'lutego',
+    'marca',
+    'kwietnia',
+    'maja',
+    'czerwca',
+    'lipca',
+    'sierpnia',
+    'września',
+    'października',
+    'listopada',
+    'grudnia',
+  ],
+};
+
+/** Formats ISO YYYY-MM-DD as "01 грудня 2026" (uk) or "01 grudnia 2026" (pl) */
+export function formatPublishedDate(dateStr: string, locale: Locale): string {
+  const m = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return dateStr;
+  const [, year, monthStr, dayStr] = m;
+  const monthIdx = Number(monthStr) - 1;
+  const months = MONTHS_GENITIVE[locale] || MONTHS_GENITIVE.uk;
+  const monthName = months[monthIdx];
+  if (!monthName) return dateStr;
+  return `${dayStr} ${monthName} ${year}`;
+}
+
 export const ui = {
   uk: {
     meta: {

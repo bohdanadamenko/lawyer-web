@@ -90,6 +90,7 @@ export interface PostEntry {
   featured?: boolean;
   layoutMode?: 'single' | 'cards';
   coverImageUrl?: string | null;
+  coverAmbientUrl?: string | null;
   coverImageAlt?: string | null;
   coverAspectRatio?: number | null;
   coverFit?: CoverFitMode;
@@ -1026,6 +1027,9 @@ function mapSanityPostMeta(d: any): PostEntry {
   const coverImageUrl = builder
     ? builder.width(1600).fit('max').auto('format').url()
     : null;
+  const coverAmbientUrl = builder
+    ? builder.width(96).blur(55).quality(45).auto('format').url()
+    : null;
   const coverAspectRatio = computeEffectiveAspectRatio(
     d.coverAspectRatio,
     d.coverImage?.crop
@@ -1061,6 +1065,7 @@ function mapSanityPostMeta(d: any): PostEntry {
     featured: Boolean(d.featured),
     layoutMode: d.layoutMode === 'cards' ? 'cards' : 'single',
     coverImageUrl,
+    coverAmbientUrl,
     coverImageAlt: d.coverImage?.alt || d.title,
     coverAspectRatio,
     coverFit,
