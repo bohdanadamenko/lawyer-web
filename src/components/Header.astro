@@ -33,7 +33,7 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
   ></div>
   <div class="max-w-7xl mx-auto pointer-events-auto">
     <!-- Floating VisionOS Full-Pill Glass Capsule -->
-    <div class="glass-nav rounded-full pl-2.5 pr-2.5 sm:pl-3.5 sm:pr-3.5 h-15 sm:h-16 flex items-center justify-between gap-3">
+    <div id="site-glass-nav" class="glass-nav rounded-full pl-2.5 pr-2.5 sm:pl-3.5 sm:pr-3.5 h-15 sm:h-16 flex items-center justify-between gap-3 transition-[background-color,border-color,box-shadow] duration-300">
       <!-- Brand Lockup -->
       <a
         href={localizedPath(locale, '/')}
@@ -56,6 +56,7 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
       <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-slate-300" aria-label="Main">
         <a
           href={localizedPath(locale, '/')}
+          data-nav-section={isHome ? 'home' : undefined}
           class:list={[
             'px-3.5 py-1.5 rounded-full transition-colors duration-200',
             isHome ? 'bg-white/[0.11] text-white' : 'hover:bg-white/[0.08] hover:text-white',
@@ -65,6 +66,7 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
         </a>
         <a
           href={aboutAnchor}
+          data-nav-section={isHome ? 'about' : undefined}
           class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
         >
           {t.nav.about}
@@ -89,12 +91,14 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
         </a>
         <a
           href={faqAnchor}
+          data-nav-section={isHome ? 'faq' : undefined}
           class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
         >
           {t.nav.faq}
         </a>
         <a
           href={contactAnchor}
+          data-nav-section={isHome ? 'contact' : undefined}
           class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.08] hover:text-white transition-colors duration-200"
         >
           {t.nav.contact}
@@ -498,6 +502,53 @@ const isBlog = currentPath.startsWith('/blog') || currentPath.startsWith('/pl/bl
       delete document.documentElement.dataset.vtKind;
       delete document.documentElement.dataset.vtActive;
     }, 420);
+
+    // Smart Sticky Header condensation + HomePage Scroll-Spy
+    const syncHeaderState = () => {
+      const navCapsule = document.getElementById('site-glass-nav');
+      if (navCapsule) {
+        navCapsule.classList.toggle('is-scrolled', window.scrollY > 36);
+      }
+
+      const navLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]')
+      );
+      if (navLinks.length > 0) {
+        const sections = ['contact', 'faq', 'about'];
+        let activeKey = 'home';
+        const threshold = window.innerHeight * 0.38;
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= threshold) {
+            activeKey = id;
+            break;
+          }
+        }
+        navLinks.forEach((link) => {
+          const active = link.dataset.navSection === activeKey;
+          link.classList.toggle('bg-white/[0.11]', active);
+          link.classList.toggle('text-white', active);
+          link.classList.toggle('hover:bg-white/[0.08]', !active);
+        });
+      }
+    };
+
+    if (!(window as any).__headerScrollSpyBound) {
+      (window as any).__headerScrollSpyBound = true;
+      let headerRaf = 0;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (headerRaf) return;
+          headerRaf = window.requestAnimationFrame(() => {
+            syncHeaderState();
+            headerRaf = 0;
+          });
+        },
+        { passive: true }
+      );
+    }
+    syncHeaderState();
 
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');

@@ -54,15 +54,19 @@ const label =
 
 <!-- Desktop Floating Messenger Button -->
 <div
+  id="floating-messenger-root"
   class="hidden md:flex fixed bottom-5 right-5 z-40 flex-col items-end gap-2.5"
   aria-label={label}
 >
-  <div id="floating-messenger-list" class="hidden flex-col gap-2 items-end mb-1">
+  <div
+    id="floating-messenger-list"
+    class="flex flex-col gap-2 items-end mb-1 opacity-0 translate-y-3 scale-95 pointer-events-none transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] origin-bottom-right"
+  >
     <a
       href={settings.telegramUrl}
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#229ED9] text-white text-xs font-semibold transition-colors duration-200"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#229ED9] hover:border-[#38BDF8] text-white text-xs font-semibold transition-colors duration-200"
     >
       <Icon name="telegram" class="w-4 h-4 text-[#38BDF8]" />
       <span>Telegram</span>
@@ -71,16 +75,16 @@ const label =
       href={settings.whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#25D366] text-white text-xs font-semibold transition-colors duration-200"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#25D366] hover:border-[#4ADE80] text-white text-xs font-semibold transition-colors duration-200"
     >
       <Icon name="whatsapp" class="w-4 h-4 text-[#4ADE80]" />
       <span>WhatsApp</span>
     </a>
     <a
       href={settings.viberUrl}
-      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#7360F2] text-white text-xs font-semibold transition-colors duration-200"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-nav hover:bg-[#7360F2] hover:border-[#A78BFA] text-white text-xs font-semibold transition-colors duration-200"
     >
-      <Icon name="viber" class="w-4 h-4 text-[#A78bfa]" />
+      <Icon name="viber" class="w-4 h-4 text-[#A78BFA]" />
       <span>Viber</span>
     </a>
   </div>
@@ -91,28 +95,49 @@ const label =
     aria-expanded="false"
     aria-controls="floating-messenger-list"
     aria-label={label}
-    class="w-13 h-13 rounded-2xl glass-nav text-sky-300 hover:text-white hover:border-white/35 flex items-center justify-center transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+    class="w-13 h-13 rounded-2xl glass-nav text-sky-300 hover:text-gold-300 hover:border-gold-400/50 hover:shadow-[0_0_24px_-4px_rgba(240,206,126,0.32)] flex items-center justify-center transition-[color,border-color,box-shadow,transform] duration-250 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
   >
     <Icon name="telegram" class="w-5 h-5" />
   </button>
 </div>
 
 <script>
-  const toggle = document.getElementById('floating-messenger-toggle');
-  const list = document.getElementById('floating-messenger-list');
+  document.addEventListener('astro:page-load', () => {
+    const root = document.getElementById('floating-messenger-root');
+    const toggle = document.getElementById('floating-messenger-toggle');
+    const list = document.getElementById('floating-messenger-list');
+    if (!root || !toggle || !list || toggle.dataset.bound === '1') return;
+    toggle.dataset.bound = '1';
 
-  if (toggle && list) {
-    toggle.addEventListener('click', () => {
-      const isHidden = list.classList.contains('hidden');
-      if (isHidden) {
-        list.classList.remove('hidden');
-        list.classList.add('flex');
-        toggle.setAttribute('aria-expanded', 'true');
-      } else {
-        list.classList.add('hidden');
-        list.classList.remove('flex');
-        toggle.setAttribute('aria-expanded', 'false');
+    let isOpen = false;
+    const setOpen = (next: boolean) => {
+      isOpen = next;
+      toggle.setAttribute('aria-expanded', String(next));
+      list.classList.toggle('opacity-0', !next);
+      list.classList.toggle('translate-y-3', !next);
+      list.classList.toggle('scale-95', !next);
+      list.classList.toggle('pointer-events-none', !next);
+      list.classList.toggle('opacity-100', next);
+      list.classList.toggle('translate-y-0', next);
+      list.classList.toggle('scale-100', next);
+      list.classList.toggle('pointer-events-auto', next);
+    };
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isOpen && !root.contains(e.target as Node)) {
+        setOpen(false);
       }
     });
-  }
+
+    document.addEventListener('keydown', (e) => {
+      if (isOpen && e.key === 'Escape') {
+        setOpen(false);
+      }
+    });
+  });
 </script>

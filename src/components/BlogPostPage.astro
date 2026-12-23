@@ -366,8 +366,8 @@ const titleParts = post.title
                 </p>
                 <p class="text-xs sm:text-sm text-slate-300/85 mt-0.5">
                   {locale === 'pl'
-                    ? 'Adwokat z wieloletnim doświadczeniem praktycznym w 🇺🇦🇵🇱 (Katowice i online)'
-                    : 'Адвокат із багаторічним практичним досвідом захисту клієнтів в 🇺🇦🇵🇱 (Катовіце та онлайн)'}
+                    ? 'Adwokat z wieloletnim doświadczeniem praktycznym w 🇺🇦🇵🇱 (Rybnik i online)'
+                    : 'Адвокат із багаторічним практичним досвідом захисту клієнтів в 🇺🇦🇵🇱 (Рибнік та онлайн)'}
                 </p>
               </div>
             </div>
@@ -458,7 +458,7 @@ const titleParts = post.title
               </p>
               <p class="text-sm text-slate-200 leading-relaxed">
                 {locale === 'pl'
-                  ? 'Masz pytania dotyczące swojej sprawy w Polsce lub w Ukrainie? Umów konsultację w Katowicach lub online.'
+                  ? 'Masz pytania dotyczące swojej sprawy w Polsce lub w Ukrainie? Umów konsultację w Rybniku lub online.'
                   : 'Маєте питання щодо вашої ситуації в Польщі чи Україні? Запишіться на особисту або онлайн-консультацію.'}
               </p>
               <a
@@ -615,8 +615,83 @@ const titleParts = post.title
           if (target) observer.observe(target);
         });
       }
+
+      // 4. Fullscreen Frosted-Glass Image Lightbox for certificates & article images
+      const lightbox = document.getElementById('blog-image-lightbox');
+      const lbImg = document.getElementById('blog-lightbox-img') as HTMLImageElement | null;
+      const lbCaption = document.getElementById('blog-lightbox-caption');
+      const lbClose = document.getElementById('blog-lightbox-close');
+
+      if (lightbox && lbImg && lightbox.dataset.lbBound !== '1') {
+        lightbox.dataset.lbBound = '1';
+
+        const closeLightbox = () => {
+          lightbox.classList.remove('is-open');
+          lightbox.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        };
+
+        const openLightbox = (src: string, alt: string, caption: string) => {
+          lbImg.src = src;
+          lbImg.alt = alt;
+          if (lbCaption) {
+            lbCaption.textContent = caption || alt;
+            lbCaption.classList.toggle('hidden', !(caption || alt));
+          }
+          lightbox.classList.add('is-open');
+          lightbox.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        };
+
+        document
+          .querySelectorAll<HTMLImageElement>('#blog-article-body figure img')
+          .forEach((img) => {
+            img.addEventListener('click', () => {
+              const fig = img.closest('figure');
+              const cap = fig?.querySelector('figcaption')?.textContent?.trim() || '';
+              openLightbox(img.currentSrc || img.src, img.alt || '', cap);
+            });
+          });
+
+        lbClose?.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+            closeLightbox();
+          }
+        });
+      }
     });
   </script>
+
+  <!-- Fullscreen Frosted-Glass Image Lightbox -->
+  <div
+    id="blog-image-lightbox"
+    class="blog-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label={locale === 'pl' ? 'Podgląd obrazu' : 'Перегляд зображення'}
+  >
+    <button
+      id="blog-lightbox-close"
+      type="button"
+      aria-label={locale === 'pl' ? 'Zamknij' : 'Закрити'}
+      class="fixed top-5 right-5 z-10 w-11 h-11 rounded-full glass-nav text-white hover:text-gold-300 hover:border-gold-400/50 inline-flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+    <img id="blog-lightbox-img" src="" alt="" class="blog-lightbox-img" />
+    <p
+      id="blog-lightbox-caption"
+      class="hidden mt-4 max-w-2xl text-center text-xs sm:text-sm text-slate-300/90 px-4 py-2 rounded-full bg-white/[0.06] border border-white/12"
+    ></p>
+  </div>
 
   <ContactSection locale={locale} settings={settings} />
 </BaseLayout>

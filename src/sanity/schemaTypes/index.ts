@@ -871,7 +871,7 @@ export const siteSettingsType = defineType({
     }),
     defineField({
       name: 'addressPoland',
-      title: 'Адреса офісу в Польщі (Катовіце)',
+      title: 'Адреса офісу в Польщі (Рибнік)',
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
@@ -905,7 +905,7 @@ export const siteSettingsType = defineType({
     prepare() {
       return {
         title: 'Контакти та глобальні налаштування',
-        subtitle: 'Катовіце • Телефон • Email • Месенджери',
+        subtitle: 'Рибнік • Телефон • Email • Месенджери',
       };
     },
   },

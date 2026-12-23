@@ -63,9 +63,9 @@ export function formatPublishedDate(dateStr: string, locale: Locale): string {
 export const ui = {
   uk: {
     meta: {
-      siteTitle: 'Адвокат у Польщі Олександр Крайній | Катовіце — Легалізація та Правова Допомога',
+      siteTitle: 'Адвокат у Польщі Олександр Крайній | Рибнік — Легалізація та Правова Допомога',
       siteDescription:
-        'Український адвокат у Польщі (м. Катовіце та онлайн) Олександр Крайній. Карта побиту, карта CUKR, сімейне, трудове, спадкове право, договори та судовий захист в Україні й Польщі.',
+        'Український адвокат у Польщі (м. Рибнік та онлайн) Олександр Крайній. Карта побиту, карта CUKR, сімейне, трудове, спадкове право, договори та судовий захист в Україні й Польщі.',
     },
     nav: {
       home: 'Головна',
@@ -75,19 +75,19 @@ export const ui = {
       faq: 'Запитання',
       contact: 'Контакти',
       cta: 'Консультація',
-      officeBadge: 'Офіс у Катовіце та онлайн по всій Польщі',
+      officeBadge: 'Офіс у м. Рибнік та онлайн по всій Польщі',
     },
     hero: {
-      eyebrow: 'Український адвокат у Польщі • Катовіце та Онлайн',
+      eyebrow: 'Український адвокат у Польщі • Рибнік та Онлайн',
       title: 'Професійний правовий захист українців та бізнесу в Польщі й Україні',
       subtitle:
-        'Особистий прийом у м. Катовіце та дистанційний супровід по всій Польщі. Легалізація перебування (Карта побиту, CUKR), сімейні, трудові, спадкові та майнові справи без необхідності виїзду в Україну.',
+        'Особистий прийом у м. Рибнік та дистанційний супровід по всій Польщі. Легалізація перебування (Карта побиту, CUKR), сімейні, трудові, спадкові та майнові справи без необхідності виїзду в Україну.',
       primaryCta: 'Отримати консультацію',
       secondaryCta: 'Усі напрями практики',
       trust1Label: 'Юридичної практики',
       trust1Value: '10+ років',
       trust2Label: 'Локація офісу',
-      trust2Value: 'Катовіце, Польща',
+      trust2Value: 'Рибнік, Польща',
       trust3Label: 'Формат роботи',
       trust3Value: 'Офлайн та Онлайн',
     },
@@ -124,7 +124,7 @@ export const ui = {
           text: 'Чесна оцінка правових ризиків, чіткий покроковий план дій та фіксація умов співпраці у договорі про надання правової допомоги.',
         },
         {
-          title: 'Офіс у центрі Катовіце та зв’язок у месенджерах',
+          title: 'Офіс у м. Рибнік та зв’язок у месенджерах',
           text: 'Можливість особистої зустрічі за адресою ul. Wodzisławska 173, 44-218 Rybnik або швидкої онлайн-консультації через Telegram, WhatsApp чи Viber.',
         },
       ],
@@ -134,7 +134,7 @@ export const ui = {
         {
           step: '01',
           title: 'Первинний аналіз ситуації',
-          text: 'Ви залишаєте заявку або пишете у месенджер. Узгоджуємо зручний час зустрічі в Катовіце або онлайн-дзвінка.',
+          text: 'Ви залишаєте заявку або пишете у месенджер. Узгоджуємо зручний час зустрічі в Рибніку або онлайн-дзвінка.',
         },
         {
           step: '02',
@@ -165,7 +165,7 @@ export const ui = {
       faqEyebrow: 'Часті запитання',
       faqTitle: 'Відповіді на поширені запитання клієнтів',
       contactEyebrow: 'Зв’язок з адвокатом',
-      contactTitle: 'Запишіться на консультацію у Катовіце або онлайн',
+      contactTitle: 'Запишіться на консультацію у м. Рибнік або онлайн',
       contactSubtitle:
         'Опишіть коротко ваше питання — я зв’яжуся з вами найближчим часом у зручному месенджері або за телефоном.',
     },
@@ -197,8 +197,8 @@ export const ui = {
     },
     footer: {
       description:
-        'Правова допомога громадянам України та бізнесу на всій території Польщі (офіс у м. Катовіце та онлайн). Конфіденційність гарантована адвокатською таємницею.',
-      polandOffice: 'Офіс у Польщі (Катовіце)',
+        'Правова допомога громадянам України та бізнесу на всій території Польщі (офіс у м. Рибнік та онлайн). Конфіденційність гарантована адвокатською таємницею.',
+      polandOffice: 'Офіс у Польщі (Рибнік)',
       quickLinks: 'Навігація',
       privacy: 'Політика конфіденційності та RODO',
       rights: 'Усі права захищено. Інформація на сайті не є публічною офертою.',
@@ -211,9 +211,9 @@ export const ui = {
   },
   pl: {
     meta: {
-      siteTitle: 'Ukraiński Adwokat w Polsce Oleksandr Krainii | Katowice — Pomoc Prawna',
+      siteTitle: 'Ukraiński Adwokat w Polsce Oleksandr Krainii | Rybnik — Pomoc Prawna',
       siteDescription:
-        'Ukraiński adwokat w Polsce (Katowice oraz online) Oleksandr Krainii. Legalizacja pobytu (Karta pobytu, CUKR), prawo rodzinne, spadkowe, pracy, umowy i sprawy transgraniczne Polska–Ukraina.',
+        'Ukraiński adwokat w Polsce (Rybnik oraz online) Oleksandr Krainii. Legalizacja pobytu (Karta pobytu, CUKR), prawo rodzinne, spadkowe, pracy, umowy i sprawy transgraniczne Polska–Ukraina.',
     },
     nav: {
       home: 'Strona główna',
@@ -223,19 +223,19 @@ export const ui = {
       faq: 'FAQ',
       contact: 'Kontakt',
       cta: 'Konsultacja',
-      officeBadge: 'Biuro w Katowicach oraz konsultacje online w całej Polsce',
+      officeBadge: 'Biuro w Rybniku oraz konsultacje online w całej Polsce',
     },
     hero: {
-      eyebrow: 'Ukraiński Adwokat w Polsce • Katowice i Online',
+      eyebrow: 'Ukraiński Adwokat w Polsce • Rybnik i Online',
       title: 'Profesjonalna pomoc prawna dla obywateli Ukrainy i biznesu w Polsce',
       subtitle:
-        'Spotkania stacjonarne w Katowicach oraz obsługa zdalna w całej Polsce. Legalizacja pobytu (Karta pobytu, karta CUKR), prawo rodzinne, spadkowe, pracy, analiza umów oraz prowadzenie spraw w Ukrainie bez konieczności wyjazdu.',
+        'Spotkania stacjonarne w Rybniku oraz obsługa zdalna w całej Polsce. Legalizacja pobytu (Karta pobytu, karta CUKR), prawo rodzinne, spadkowe, pracy, analiza umów oraz prowadzenie spraw w Ukrainie bez konieczności wyjazdu.',
       primaryCta: 'Umów konsultację',
       secondaryCta: 'Zakres praktyki',
       trust1Label: 'Praktyki prawniczej',
       trust1Value: '10+ lat',
       trust2Label: 'Siedziba biura',
-      trust2Value: 'Katowice, Polska',
+      trust2Value: 'Rybnik, Polska',
       trust3Label: 'Forma współpracy',
       trust3Value: 'Stacjonarnie i Online',
     },
@@ -272,7 +272,7 @@ export const ui = {
           text: 'Uczciwa analiza ryzyk prawnych już podczas pierwszej rozmowy, konkretny plan działania oraz pisemna umowa określająca zakres współpracy.',
         },
         {
-          title: 'Biuro w Katowicach i szybki kontakt',
+          title: 'Biuro w Rybniku i szybki kontakt',
           text: 'Możliwość osobistego spotkania przy ul. Wodzisławska 173, 44-218 Rybnik lub konsultacji online przez Telegram, WhatsApp oraz Viber.',
         },
       ],
@@ -282,7 +282,7 @@ export const ui = {
         {
           step: '01',
           title: 'Kontakt i wstępna rozmowa',
-          text: 'Wysyłasz formularz lub wiadomość na komunikatorze. Ustalamy dogodny termin spotkania w Katowicach lub rozmowy online.',
+          text: 'Wysyłasz formularz lub wiadomość na komunikatorze. Ustalamy dogodny termin spotkania w Rybniku lub rozmowy online.',
         },
         {
           step: '02',
@@ -313,7 +313,7 @@ export const ui = {
       faqEyebrow: 'Częste pytania (FAQ)',
       faqTitle: 'Odpowiedzi na najczęściej zadawane pytania',
       contactEyebrow: 'Kontakt z kancelarią',
-      contactTitle: 'Umów konsultację w Katowicach lub online',
+      contactTitle: 'Umów konsultację w Rybniku lub online',
       contactSubtitle:
         'Opisz krótko swoją sprawę — skontaktuję się z Tobą w najbliższym czasie wybranym kanałem komunikacji.',
     },
@@ -345,8 +345,8 @@ export const ui = {
     },
     footer: {
       description:
-        'Pomoc prawna dla obywateli Ukrainy oraz firm na terenie całej Polski (biuro w Katowicach oraz online). Poufność chroniona tajemnicą adwokacką.',
-      polandOffice: 'Biuro w Polsce (Katowice)',
+        'Pomoc prawna dla obywateli Ukrainy oraz firm na terenie całej Polski (biuro w Rybniku oraz online). Poufność chroniona tajemnicą adwokacką.',
+      polandOffice: 'Biuro w Polsce (Rybnik)',
       quickLinks: 'Nawigacja',
       privacy: 'Polityka prywatności i RODO',
       rights: 'Wszelkie prawa zastrzeżone. Treści na stronie mają charakter informacyjny.',

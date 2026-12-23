@@ -60,37 +60,76 @@ const privacyPath =
                 </a>
               </li>
 
-              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
-                  <Icon name="phone" class="w-4 h-4" />
+              <li class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.06] border border-white/[0.08] hover:border-white/16 transition-colors">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
+                    <Icon name="phone" class="w-4 h-4" />
+                  </div>
+                  <a
+                    href={`tel:${settings.phonePoland.replace(/\s+/g, '')}`}
+                    class="font-mono-tech text-white hover:text-sky-300 font-semibold tabular-nums transition-colors truncate"
+                  >
+                    {settings.phonePoland}
+                  </a>
                 </div>
-                <a
-                  href={`tel:${settings.phonePoland.replace(/\s+/g, '')}`}
-                  class="font-mono-tech text-white hover:text-sky-300 font-semibold tabular-nums transition-colors"
+                <button
+                  type="button"
+                  data-contact-copy={settings.phonePoland}
+                  aria-label={locale === 'pl' ? 'Kopiuj numer telefonu' : 'Скопіювати номер телефону'}
+                  title={locale === 'pl' ? 'Kopiuj' : 'Скопіювати'}
+                  class="shrink-0 w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-gold-400/20 border border-white/12 hover:border-gold-400/45 text-slate-300 hover:text-gold-300 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {settings.phonePoland}
-                </a>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                </button>
               </li>
 
-              <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-                <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
-                  <Icon name="mail" class="w-4 h-4" />
+              <li class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.06] border border-white/[0.08] hover:border-white/16 transition-colors">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-sky-300 flex items-center justify-center shrink-0">
+                    <Icon name="mail" class="w-4 h-4" />
+                  </div>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    class="text-white hover:text-sky-300 font-medium transition-colors break-all"
+                  >
+                    {settings.email}
+                  </a>
                 </div>
-                <a
-                  href={`mailto:${settings.email}`}
-                  class="text-white hover:text-sky-300 font-medium transition-colors break-all"
+                <button
+                  type="button"
+                  data-contact-copy={settings.email}
+                  aria-label={locale === 'pl' ? 'Kopiuj adres email' : 'Скопіювати email'}
+                  title={locale === 'pl' ? 'Kopiuj' : 'Скопіювати'}
+                  class="shrink-0 w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-gold-400/20 border border-white/12 hover:border-gold-400/45 text-slate-300 hover:text-gold-300 inline-flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {settings.email}
-                </a>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                </button>
               </li>
 
               <li class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
                 <div class="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/14 text-gold-400 flex items-center justify-center shrink-0">
                   <Icon name="clock" class="w-4 h-4" />
                 </div>
-                <span class="text-slate-300 text-xs sm:text-sm leading-snug">
-                  {locale === 'pl' ? settings.workingHoursPl : settings.workingHoursUk}
-                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="block text-slate-200 text-xs sm:text-sm leading-snug">
+                    {locale === 'pl' ? settings.workingHoursPl : settings.workingHoursUk}
+                  </span>
+                  <span
+                    data-office-status
+                    data-online-label={locale === 'pl' ? 'Dostępny teraz (czas PL)' : 'Зараз на зв’язку (час PL)'}
+                    data-offline-label={locale === 'pl' ? 'Odpowiemy w godzinach pracy' : 'Відповімо в робочий час'}
+                    class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400"
+                  >
+                    <span data-office-dot class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                    <span data-office-text>{locale === 'pl' ? 'Czas polski (CET/CEST)' : 'Польський час (CET/CEST)'}</span>
+                  </span>
+                </div>
               </li>
             </ul>
           </div>
@@ -295,6 +334,61 @@ const privacyPath =
 
 <script>
   document.addEventListener('astro:page-load', () => {
+    // 1. Live Poland (Europe/Warsaw) working hours status
+    const statusEl = document.querySelector<HTMLElement>('[data-office-status]');
+    if (statusEl) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Warsaw',
+          weekday: 'short',
+          hour: '2-digit',
+          hour12: false,
+        }).formatToParts(new Date());
+        const weekday = parts.find((p) => p.type === 'weekday')?.value || '';
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value || '0');
+        const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(weekday);
+        const isOnline = isWeekday && hour >= 9 && hour < 18;
+        const dot = statusEl.querySelector<HTMLElement>('[data-office-dot]');
+        const txt = statusEl.querySelector<HTMLElement>('[data-office-text]');
+        if (txt) {
+          txt.textContent = isOnline
+            ? statusEl.dataset.onlineLabel || ''
+            : statusEl.dataset.offlineLabel || '';
+        }
+        statusEl.classList.toggle('text-emerald-300', isOnline);
+        statusEl.classList.toggle('text-slate-400', !isOnline);
+        if (dot) {
+          dot.classList.toggle('bg-emerald-400', isOnline);
+          dot.classList.toggle('shadow-[0_0_8px_rgba(52,211,153,0.85)]', isOnline);
+          dot.classList.toggle('bg-gold-400/75', !isOnline);
+        }
+      } catch {
+        // Fallback label stays visible
+      }
+    }
+
+    // 2. 1-Click Copy buttons for phone & email
+    document.querySelectorAll<HTMLButtonElement>('[data-contact-copy]').forEach((btn) => {
+      if (btn.dataset.copyBound === '1') return;
+      btn.dataset.copyBound = '1';
+      const origHtml = btn.innerHTML;
+      btn.addEventListener('click', async () => {
+        const val = btn.dataset.contactCopy || '';
+        try {
+          await navigator.clipboard.writeText(val);
+          btn.innerHTML = '<span class="text-xs font-bold text-emerald-300">✓</span>';
+          btn.classList.add('!border-emerald-400/50', '!bg-emerald-500/15');
+          setTimeout(() => {
+            btn.innerHTML = origHtml;
+            btn.classList.remove('!border-emerald-400/50', '!bg-emerald-500/15');
+          }, 1800);
+        } catch {
+          // Clipboard blocked
+        }
+      });
+    });
+
+    // 3. Lead Contact Form
     const form = document.getElementById('lead-contact-form') as HTMLFormElement | null;
   const formTsInput = document.getElementById('lead-form-ts') as HTMLInputElement | null;
   const submitBtn = document.getElementById('lead-submit-btn') as HTMLButtonElement | null;
